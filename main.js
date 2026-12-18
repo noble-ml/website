@@ -1,11 +1,3 @@
-// On the web these pages have clean addresses (/models/ponder-01). Opened straight from a
-// folder there is no server to resolve them, so point the links at the files instead.
-if (location.protocol === 'file:') {
-  document.querySelectorAll('a[href*="models/"]').forEach((a) => {
-    a.setAttribute('href', a.getAttribute('href').replace(/models\/$/, 'models/index.html').replace(/models\/ponder-01$/, 'models/ponder-01.html'));
-  });
-}
-
 // Split headings into words so they can blur in one at a time.
 document.querySelectorAll('.split').forEach((el) => {
   const words = el.textContent.trim().split(/\s+/);
