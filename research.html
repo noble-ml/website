@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="How Noble thinks about visual intelligence at scale.">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>Research — Noble</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&family=Host+Grotesk:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="runway.css">
+</head>
+<body id="top">
+  <div class="announce">
+    <a href="blog/introducing-ponder-01.html"><span class="pill">New</span><span>Introducing Ponder 01, our first model</span><span class="more">Read more <span>→</span></span></a>
+  </div>
+
+  <header class="nav" data-nav>
+    <a class="brand" href="index.html" aria-label="Noble home"><img src="logo.png" alt=""><span>Noble</span></a>
+    <nav class="menu" aria-label="Main">
+      <div class="menu-item">
+        <button class="menu-trigger" aria-expanded="false" aria-controls="menu-models">Models<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5L5 6.5L8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+        <div class="menu-panel" id="menu-models">
+          <div class="menu-list">
+            <a href="index.html#models" style="--i:0"><span><b>All models</b><small>The family built on our foundation.</small></span></a>
+            <a href="ponder-01.html" style="--i:1"><span><b>Ponder 01</b><small>Real-time object detection.</small></span></a>
+            <a href="research.html#next" style="--i:2"><span><b>What’s next</b><small>Where our models are heading.</small></span></a>
+          </div>
+          <a class="menu-feature" href="ponder-01.html">
+            <img src="video/excavator.jpg" alt="" loading="lazy">
+            <span class="k">First model</span><b>Meet Ponder 01</b>
+          </a>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button class="menu-trigger" aria-expanded="false" aria-controls="menu-solutions">Solutions<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5L5 6.5L8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+        <div class="menu-panel" id="menu-solutions">
+          <div class="menu-list">
+            <a href="solutions/medical-imaging.html" style="--i:0"><span><b>Medical imaging</b><small>Find and outline what’s in a scan.</small></span></a>
+            <a href="solutions/automation.html" style="--i:1"><span><b>Automation</b><small>Robots that see their whole workspace.</small></span></a>
+            <a href="solutions/inspection.html" style="--i:2"><span><b>Inspection</b><small>Spot defects on the line and in the field.</small></span></a>
+          </div>
+          <a class="menu-feature" href="solutions/medical-imaging.html">
+            <img src="images/med-xray.jpg" alt="" loading="lazy">
+            <span class="k">Solutions</span><b>Medical imaging</b>
+          </a>
+        </div>
+      </div>
+      <div class="menu-item current">
+        <button class="menu-trigger" aria-expanded="false" aria-controls="menu-research">Research<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5L5 6.5L8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+        <div class="menu-panel" id="menu-research">
+          <div class="menu-list">
+            <a href="research.html" style="--i:0" aria-current="page"><span><b>Overview</b><small>How we think about visual intelligence.</small></span></a>
+            <a href="research.html#areas" style="--i:1"><span><b>Research areas</b><small>Pretraining, real-time detection, and more.</small></span></a>
+            <a href="research.html#writing" style="--i:2"><span><b>Writing</b><small>Technical posts from the research team.</small></span></a>
+          </div>
+          <a class="menu-feature" href="blog/scale-is-the-strategy.html">
+            <img src="video/aerial.jpg" alt="" loading="lazy">
+            <span class="k">Latest research</span><b>Why we bet on scale</b>
+          </a>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button class="menu-trigger" aria-expanded="false" aria-controls="menu-company">Company<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5L5 6.5L8 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+        <div class="menu-panel" id="menu-company">
+          <div class="menu-list">
+            <a href="company.html" style="--i:0"><span><b>About</b><small>Our mission and what we believe.</small></span></a>
+            <a href="careers.html" style="--i:1"><span><b>Careers</b><small>How to work with us.</small></span></a>
+            <a href="blog.html?cat=company" style="--i:2"><span><b>Newsroom</b><small>Announcements and company news.</small></span></a>
+            <a href="company.html#contact" style="--i:3"><span><b>Contact</b><small>Partnerships, press, and everything else.</small></span></a>
+          </div>
+          <a class="menu-feature" href="careers.html">
+            <img src="images/insp-line.jpg" alt="" loading="lazy">
+            <span class="k">Careers</span><b>Work at Noble</b>
+          </a>
+        </div>
+      </div>
+      <div class="menu-item"><a class="menu-link" href="blog.html">Blog</a></div>
+      <div class="menu-mobile-cta">
+        <a class="button secondary" href="company.html#contact"><span class="button-arrow">→</span><span class="button-label">Contact us</span></a>
+        <a class="button primary" href="mailto:hello@noble.ai?subject=Ponder%2001%20access"><span class="button-arrow">→</span><span class="button-label">Request access</span></a>
+      </div>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-text" href="company.html#contact">Contact</a>
+      <a class="nav-cta" href="mailto:hello@noble.ai?subject=Ponder%2001%20access"><span class="button-arrow">→</span><span class="button-label">Request access</span></a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero wrap">
+      <p class="eyebrow reveal">Research</p>
+      <h1 class="serif split">Teaching machines to see the whole world.</h1>
+      <p class="lede reveal">We study how vision models learn from the physical world at scale, and how to make what they learn fast, general, and dependable.</p>
+    </section>
+
+    <section class="wrap">
+      <div class="art-panel research-art"><span class="av" data-av="aerial" aria-hidden="true"><video src="video/aerial.mp4" poster="video/aerial.jpg" muted loop playsinline preload="none"></video><canvas></canvas></span><button class="av-toggle" type="button" data-av-toggle aria-label="Pause video"></button></div>
+    </section>
+
+    <section class="section wrap" id="areas">
+      <div class="section-heading reveal">
+        <h2 class="serif">Research areas.</h2>
+        <p>Four threads run through everything we build.</p>
+      </div>
+      <div class="area-grid">
+        <article class="area reveal" style="transition-delay:0ms"><h3 class="serif">Large-scale pretraining</h3><p>Foundation models trained on a massive, diverse record of the physical world, so they learn how the world looks in all its variety.</p></article>
+        <article class="area reveal" style="transition-delay:90ms"><h3 class="serif">Real-time detection</h3><p>Finding, boxing and labeling objects from a known set of classes, fast enough for live video. The core of Ponder 01.</p></article>
+        <article class="area reveal" style="transition-delay:0ms"><h3 class="serif">Efficient inference</h3><p>Making frontier-scale models fast enough for live environments, measured end to end on real hardware.</p></article>
+        <article class="area reveal" style="transition-delay:90ms"><h3 class="serif">Evaluation in the wild</h3><p>Held-out tests built from the conditions models actually meet: rare cases, bad light, clutter and unfamiliar places.</p></article>
+      </div>
+    </section>
+
+    <section class="statement" id="approach">
+      <p class="serif reveal">Collect broadly. Train big.<br><em>Test where it’s hard.</em></p>
+    </section>
+
+    <section class="section wrap loop-section">
+      <div class="section-heading reveal">
+        <h2 class="serif">The loop.</h2>
+        <p>Progress comes from a cycle: every round of evaluation makes the next round of data and training sharper.</p>
+      </div>
+      <ol class="loop reveal">
+        <li><span class="loop-n serif">01</span><b>Data</b><p>An ever-growing record of the world, curated for the rare and the difficult.</p></li>
+        <li><span class="loop-n serif">02</span><b>Model</b><p>Frontier-scale pretraining that learns general visual understanding.</p></li>
+        <li><span class="loop-n serif">03</span><b>Field</b><p>Evaluation in real conditions that finds the weaknesses to fix next.</p></li>
+      </ol>
+    </section>
+
+    <section class="section wrap" id="writing">
+      <div class="section-heading reveal">
+        <h2 class="serif">Writing.</h2>
+        <p>Technical posts from the research and engineering teams.</p>
+      </div>
+      <div class="rows reveal">
+        <a class="row" href="blog/scale-is-the-strategy.html"><b class="serif">Why we bet on scale for vision</b><span>Research</span><span>September 18, 2026</span><span class="row-arrow">→</span></a>
+        <a class="row" href="blog/why-ponder-01-has-classes.html"><b class="serif">Why Ponder 01 has classes</b><span>Research</span><span>September 4, 2026</span><span class="row-arrow">→</span></a>
+        <a class="row" href="blog/inside-the-data-engine.html"><b class="serif">Inside the data engine</b><span>Engineering</span><span>August 21, 2026</span><span class="row-arrow">→</span></a>
+        <a class="row" href="blog/measuring-real-time.html"><b class="serif">Measuring real-time</b><span>Engineering</span><span>July 10, 2026</span><span class="row-arrow">→</span></a>
+      </div>
+    </section>
+
+    <section class="section wrap next" id="next">
+      <div class="section-heading reveal">
+        <h2 class="serif">What’s next.</h2>
+        <p>Ponder 01 is the first model built on our foundation. Here’s where we’re pushing.</p>
+      </div>
+      <div class="app-grid reveal">
+        <article class="app"><span class="index serif">→</span><b>More models</b><p>New models on the same foundation, each tuned for a different kind of work.</p></article>
+        <article class="app"><span class="index serif">→</span><b>Richer understanding</b><p>Going beyond where things are to what they are and how they relate.</p></article>
+        <article class="app"><span class="index serif">→</span><b>Everywhere it’s needed</b><p>Smaller, faster deployments for the edge without giving up accuracy.</p></article>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="reveal">
+        <h2 class="serif">Work on this with us.</h2>
+        <p>If these are problems you want to spend your time on, we’d like to hear from you.</p>
+        <div class="actions"><a class="button primary" href="careers.html"><span class="button-arrow">→</span><span class="button-label">Careers</span></a><a class="button secondary" href="blog.html?cat=research"><span class="button-arrow">→</span><span class="button-label">Read the research blog</span></a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-cols">
+        <div><h4>Models</h4><a href="index.html#models">All models</a><a href="ponder-01.html">Ponder 01</a><a href="research.html#next">What’s next</a></div>
+        <div><h4>Solutions</h4><a href="solutions/medical-imaging.html">Medical imaging</a><a href="solutions/automation.html">Automation</a><a href="solutions/inspection.html">Inspection</a></div>
+        <div><h4>Research</h4><a href="research.html">Overview</a><a href="research.html#areas">Research areas</a><a href="research.html#writing">Writing</a></div>
+        <div><h4>Company</h4><a href="company.html">About</a><a href="careers.html">Careers</a><a href="company.html#contact">Contact</a></div>
+        <div><h4>Resources</h4><a href="blog.html">Blog</a><a href="blog.html?cat=company">Newsroom</a><a href="mailto:hello@noble.ai?subject=Ponder%2001%20access">Request access</a></div>
+      </div>
+      <div class="footer-bottom">
+        <a class="brand" href="index.html"><img src="logo.png" alt=""><span>Noble</span></a>
+        <span>© 2026 Noble. All rights reserved.</span>
+        <a href="mailto:hello@noble.ai?subject=Subscribe%20to%20updates">Get updates</a>
+        <a href="#top" class="to-top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+  <script src="tracks.js"></script>
+  <script src="annotate.js"></script>
+</body>
+</html>

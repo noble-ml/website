@@ -1,0 +1,2188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Noble Studio: try Noble models, manage API keys and credits, and read the docs.">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>Noble Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&family=Host+Grotesk:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Prototype only: every result, key, and number on this page is simulated in the browser. */
+    body { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; letter-spacing: -0.01em; }
+
+    /* ---------- Scroll bars: thin, rounded, warm, and inset from rounded corners ---------- */
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      min-height: 40px;
+      border: 4px solid transparent;
+      border-radius: 999px;
+      background: rgba(12, 12, 12, 0.18) padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover { background-color: rgba(12, 12, 12, 0.34); }
+    ::-webkit-scrollbar-thumb:active { background-color: rgba(12, 12, 12, 0.45); }
+    .paybox::-webkit-scrollbar-track { margin: 18px 0; }
+    .picker-menu::-webkit-scrollbar-track, .table-scroll::-webkit-scrollbar-track { margin: 0 14px; }
+    pre.code::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.2); }
+    pre.code::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.36); }
+    pre.code::-webkit-scrollbar-track { margin: 0 12px; }
+    /* Firefox only understands the standard properties (Chrome would let them override the rules above). */
+    @supports (-moz-appearance: none) {
+      * { scrollbar-width: thin; scrollbar-color: rgba(12, 12, 12, 0.22) transparent; }
+      pre.code { scrollbar-color: rgba(255, 255, 255, 0.25) transparent; }
+    }
+
+    .icon { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ---------- Sidebar ---------- */
+    .side {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 20px 14px;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+    }
+
+    .side-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px; text-decoration: none; }
+    .side-brand img { width: 24px; height: 24px; }
+    .side-brand span { font-family: var(--serif); font-size: 19px; }
+    .badge { margin-left: auto; padding: 3px 7px; border-radius: 999px; background: #eceef2; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0.02em; }
+
+    .side-nav { display: flex; flex-direction: column; gap: 2px; }
+    .side-group { margin: 14px 10px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); }
+
+    .side-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    .side-link:hover { background: #f3f4f6; color: var(--ink); }
+    .side-link.active { background: #eceef2; color: var(--ink); }
+
+    .credit-card {
+      position: relative;
+      margin-top: auto;
+      overflow: hidden;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--sage);
+      color: #1f2a1a;
+      text-decoration: none;
+    }
+    .credit-card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .credit-card > div { position: relative; }
+    .credit-card small { display: block; font-size: 11px; opacity: 0.75; }
+    .credit-card b { display: block; margin: 4px 0 10px; font-family: var(--serif); font-size: 26px; font-weight: 400; letter-spacing: -0.03em; }
+    .credit-card span { font-size: 12px; font-weight: 600; }
+    .credit-card .sun { transition: transform 1s var(--ease); transform-box: fill-box; transform-origin: center; }
+    .credit-card:hover .sun { transform: rotate(45deg); }
+
+    .account { display: flex; align-items: center; gap: 10px; padding: 6px 8px; font-size: 13px; }
+
+    /* ---------- Collapsed sidebar: an icon rail with hover labels ---------- */
+    body { transition: grid-template-columns 0.35s var(--ease); }
+    .side-top { display: flex; align-items: center; gap: 6px; }
+    .side-top .side-brand { flex: 1; min-width: 0; }
+    .side-toggle { position: relative; flex-shrink: 0; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; transition: background 0.15s, color 0.15s; }
+    .side-toggle:hover { background: #f3f4f6; color: var(--ink); }
+    .side-toggle .chev { transition: transform 0.35s var(--ease); transform-box: fill-box; transform-origin: center; }
+    .side { z-index: 20; }
+    .side-link, .credit-card, .avatar { position: relative; }
+    .credit-short { display: none; font-style: normal; }
+
+    body.side-collapsed { grid-template-columns: 68px minmax(0, 1fr); }
+    .side-collapsed .side { padding: 20px 10px; align-items: center; }
+    .side-collapsed .side-top { flex-direction: column; gap: 12px; }
+    .side-collapsed .side-brand { padding: 4px; }
+    .side-collapsed .side-brand span, .side-collapsed .badge, .side-collapsed .side-text { display: none; }
+    .side-collapsed .side-toggle .chev { transform: scaleX(-1); }
+    .side-collapsed .side-group { height: 1px; margin: 10px 6px; background: var(--line); font-size: 0; }
+    .side-collapsed .side-link { justify-content: center; width: 44px; padding: 10px 0; }
+    .side-collapsed .credit-card { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 12px; overflow: visible; }
+    .side-collapsed .credit-card > div, .side-collapsed .credit-card svg { display: none; }
+    .side-collapsed .credit-short { display: block; font-size: 11px; font-weight: 700; }
+    .side-collapsed .account { padding: 6px 0; }
+
+    .side-collapsed [data-tip]:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      z-index: 30;
+      transform: translateY(-50%);
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #0c0c0c;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: tip-in 0.15s ease both;
+    }
+    @keyframes tip-in { from { opacity: 0; transform: translate(-4px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+    .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--slate); color: #eef1f4; font-size: 12px; font-weight: 600; }
+    .account small { display: block; color: var(--soft); font-size: 11px; }
+
+    /* ---------- Main ---------- */
+    main { min-width: 0; padding: 28px clamp(20px, 3.5vw, 44px) 64px; }
+
+    .view { display: none; animation: rise-in 0.5s var(--ease) both; }
+    .view.active { display: block; }
+
+    .view-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
+    .view-head h1 { font-size: clamp(32px, 3.4vw, 42px); line-height: 1.05; }
+    .view-head p { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 520px; }
+
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+    .panel-pad { padding: 20px; }
+    .label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+
+    button { font: inherit; color: inherit; }
+    .button { border: 0; cursor: pointer; }
+    .button:disabled { opacity: 0.45; cursor: default; }
+    .ghost { background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    .ghost:hover { background: #f3f4f6; }
+
+    select, input[type="text"], input[type="email"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    select:focus, input:focus { border-color: rgba(12, 12, 12, 0.3); background: #fff; }
+
+    input[type="range"] { width: 100%; accent-color: var(--button); }
+
+    .field + .field { margin-top: 18px; }
+    .field-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .field-row output { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+    .switch { position: relative; width: 34px; height: 20px; flex-shrink: 0; border: 0; border-radius: 999px; background: rgba(12, 12, 12, 0.15); cursor: pointer; transition: background 0.2s; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 0.25s var(--ease); }
+    .switch[aria-checked="true"] { background: var(--button); }
+    .switch[aria-checked="true"]::after { transform: translateX(14px); }
+
+    /* ---------- Playground ---------- */
+    .play { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+
+    .stage-wrap { padding: 14px; }
+    .stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--mist);
+      aspect-ratio: 900 / 613;
+    }
+    .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .stage.dragging { outline: 2px dashed var(--slate); outline-offset: -8px; }
+
+    .scan { position: absolute; top: 0; bottom: 0; width: 30%; left: -30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); pointer-events: none; opacity: 0; }
+    .stage.running .scan { opacity: 1; animation: scan 0.8s ease-in-out; }
+    @keyframes scan { to { left: 100%; } }
+
+    .det {
+      position: absolute;
+      border: 2px solid #ffffff;
+      border-radius: 4px;
+
+      animation: det-in 0.6s var(--ease) both;
+      animation-delay: calc(var(--i) * 90ms);
+      transition: opacity 0.25s, border-color 0.2s;
+    }
+    .det.hidden { visibility: hidden; }
+    .det.hot { border-color: #ffd89a; z-index: 2; }
+    .det span {
+      position: absolute;
+      top: -22px;
+      left: -2px;
+      padding: 3px 6px;
+      border-radius: 4px 4px 4px 0;
+      background: #ffffff;
+      color: var(--slate);
+      font-size: 10.5px;
+      font-weight: 650;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .det.below span { top: auto; bottom: -22px; border-radius: 0 4px 4px 4px; }
+    .no-labels .det span { display: none; }
+    @keyframes det-in { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
+
+    .stage-note { position: absolute; inset: auto 12px 12px 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.92); font-size: 12.5px; line-height: 1.45; color: var(--ink); }
+
+    .stage-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .chip { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); font-size: 12px; cursor: pointer; transition: background 0.15s; }
+    .chip:hover { background: #f3f4f6; }
+    .chip.active { background: var(--button); color: var(--button-ink); border-color: var(--button); }
+    .stage-bar .meta { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .controls .button { width: 100%; margin-top: 22px; }
+
+    /* Model picker: a custom listbox in place of a native select */
+    .picker { position: relative; }
+    .picker-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px 8px 8px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .picker-btn:hover { background: #f3f4f6; }
+    .picker-btn:focus-visible, .picker.open .picker-btn { border-color: rgba(12, 12, 12, 0.3); background: #fff; outline: none; }
+    .picker-icon { width: 36px; height: 36px; flex-shrink: 0; overflow: hidden; border-radius: 10px; }
+    .picker-icon svg { display: block; width: 100%; height: 100%; }
+    .picker-text { flex: 1; min-width: 0; }
+    .picker-text b { display: block; font-size: 14px; font-weight: 600; }
+    .picker-text small { display: block; margin-top: 1px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .picker-chev { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--ease); }
+    .picker.open .picker-chev { transform: rotate(180deg); }
+
+    .picker-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 20;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      transform-origin: top center;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.3s var(--ease);
+    }
+    .picker.open .picker-menu { opacity: 1; transform: none; pointer-events: auto; }
+    .picker-menu:focus { outline: none; }
+    .picker-opt { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 11px; cursor: pointer; }
+    .picker-opt.active { background: #f3f4f6; }
+    .picker-opt[aria-disabled="true"] { cursor: default; opacity: 0.6; }
+    .picker-opt[aria-disabled="true"].active { background: transparent; }
+    .picker-opt .pill { margin: 0; }
+    .picker-group { padding: 10px 8px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); }
+    .picker-opt .picker-text small { white-space: normal; }
+    .picker-tick { width: 16px; height: 16px; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+    .picker-opt[aria-selected="true"] .picker-tick { visibility: visible; }
+    .cost { margin-top: 10px; text-align: center; font-size: 12px; color: var(--soft); }
+
+    .tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 999px; background: #f3f4f6; }
+    .tab { flex: 1; padding: 6px 10px; border: 0; border-radius: 999px; background: transparent; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: background 0.15s, color 0.15s; }
+    .tab.active { background: var(--panel); color: var(--ink); }
+
+    .results { margin-top: 20px; }
+    .result-list { display: flex; flex-direction: column; }
+    .result {
+      display: grid;
+      grid-template-columns: 1fr 64px 44px;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 4px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      cursor: default;
+    }
+    .result:hover { background: #f8f9fa; }
+    .result.hidden { opacity: 0.35; }
+    .meter { height: 4px; border-radius: 4px; background: #eceef2; overflow: hidden; }
+    .meter i { display: block; height: 100%; border-radius: 4px; background: var(--slate); }
+    .result output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+    .empty { padding: 26px 8px; text-align: center; color: var(--soft); font-size: 13px; }
+
+    pre.code {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      border-radius: 12px;
+      background: #0c0c0c;
+      color: #f3f4f6;
+      font: 12px/1.7 "SFMono-Regular", Menlo, Consolas, monospace;
+      letter-spacing: 0;
+      max-height: 360px;
+    }
+    .code .c { color: #8f939c; }
+    .code .s { color: #c9d9bd; }
+    .code .k { color: #b9c6d4; }
+    .code-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+
+    /* ---------- Models ---------- */
+    .model-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .model-tile { overflow: hidden; }
+    .model-tile .art { position: relative; aspect-ratio: 16 / 7; }
+    .model-tile .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .model-tile .body { padding: 20px; }
+    .model-tile h3 { margin: 0 0 6px; font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: -0.03em; }
+    .model-tile p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .specs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 18px 0; border-top: 1px solid var(--line); }
+    .specs div { padding: 12px 10px 0 0; font-size: 12px; color: var(--muted); }
+    .specs div + div { padding-left: 12px; border-left: 1px solid var(--line); }
+    .specs b { display: block; margin-top: 4px; font-size: 15px; color: var(--ink); font-weight: 600; }
+    .model-tile.soon { border-style: dashed; background: transparent; }
+    .pill { display: inline-block; margin-bottom: 10px; padding: 4px 9px; border-radius: 999px; background: #eceef2; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .pill.live { background: #dfe8d8; color: #2f4127; }
+    .model-tile .art .lens { transition: transform 0.9s var(--ease); }
+    .model-tile:hover .lens-l { transform: translateX(-20px); }
+    .model-tile:hover .lens-r { transform: translateX(20px); }
+
+    .tile-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .tile-actions .ghost { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; font-size: 13px; text-decoration: none; }
+    .free:empty { display: none; }
+    .free { margin-left: 6px; padding: 2px 6px; border-radius: 999px; background: #eceef2; color: var(--muted); font-size: 10px; font-style: normal; font-weight: 600; }
+
+    /* ---------- Fine-tuning ---------- */
+    .ft-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 20px; align-items: start; margin-bottom: 30px; }
+    .ft-form h2, .ft-guide h2 { margin: 0 0 16px; font-size: 15px; font-weight: 600; }
+    .id-preview { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+    .id-preview code { padding: 2px 6px; border-radius: 5px; background: #eceef2; color: var(--ink); }
+    .field-error { margin: 14px 0 0; font-size: 12px; color: #9b3b2b; }
+    .drop {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 26px 16px;
+      border: 1.5px dashed rgba(12, 12, 12, 0.2);
+      border-radius: 14px;
+      background: var(--paper);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop.dragging { border-color: var(--slate); background: #eef1f4; }
+    .drop b { color: var(--ink); font-size: 14px; }
+    .drop .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+    .drop label.ghost { display: inline-flex; align-items: center; }
+    .drop[hidden], .file-row[hidden] { display: none; }
+    .file-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); font-size: 13px; }
+    .file-row .picker-icon, .base-model .picker-icon { width: 32px; height: 32px; border-radius: 9px; }
+    .file-row .grow { flex: 1; min-width: 0; }
+    .file-row b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .file-row small { color: var(--muted); font-size: 12px; }
+    .base-model { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border: 1px solid var(--line); border-radius: 14px; font-size: 14px; font-weight: 600; }
+    .base-model small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+    .ft-form .button { margin-top: 22px; }
+    .ft-guide pre.code { margin: 0 0 14px; max-height: none; }
+    .ft-guide ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+    .ft-guide code { padding: 1px 5px; border-radius: 5px; background: #eceef2; font-size: 12px; }
+    .progress { width: 120px; height: 4px; margin-top: 7px; border-radius: 4px; background: #eceef2; overflow: hidden; }
+    .progress i { display: block; height: 100%; border-radius: 4px; background: var(--slate); transition: width 0.4s ease; }
+    .status { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #eceef2; color: var(--muted); white-space: nowrap; }
+    .status.ready { background: #dfe8d8; color: #2f4127; }
+    .status.training { background: #e3e8ee; color: var(--slate); }
+    .ft-lock { display: flex; gap: 10px; align-items: flex-start; margin: -4px 0 18px; padding: 12px 14px; border-radius: 12px; background: #f3f4f6; font-size: 13px; line-height: 1.45; color: var(--ink); }
+    .ft-lock[hidden] { display: none; }
+    .ft-lock .icon { margin-top: 1px; color: var(--muted); }
+    .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .row-actions a.ghost { text-decoration: none; white-space: nowrap; }
+
+    /* ---------- Model detail ---------- */
+    .crumb { display: inline-block; margin-bottom: 18px; font-size: 13px; color: var(--muted); text-decoration: none; }
+    .crumb:hover { color: var(--ink); }
+    .md-head { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 20px; align-items: center; margin-bottom: 26px; }
+    .md-icon { width: 72px; height: 72px; overflow: hidden; border-radius: 18px; }
+    .md-icon svg { display: block; width: 100%; height: 100%; }
+    .md-head h1 { font-size: clamp(36px, 4vw, 48px); line-height: 1; }
+    .md-head p { margin: 8px 0 0; max-width: 560px; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+    .md-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .md-actions .ghost { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; font-size: 13px; text-decoration: none; }
+
+    .md-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 34px; }
+    .md-stats > div { padding: 20px; }
+    .md-stats > div + div { border-left: 1px solid var(--line); }
+    .md-stats small { display: block; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+    .md-stats b { display: block; font-family: var(--serif); font-weight: 400; font-size: 26px; letter-spacing: -0.03em; line-height: 1.1; }
+    .md-stats span { display: block; margin-top: 8px; font-size: 12px; color: var(--soft); }
+    .rating { display: flex; gap: 5px; height: 26px; align-items: center; }
+    .rating i { width: 14px; height: 14px; border-radius: 50%; background: #dfe1e6; }
+    .rating i.on { background: var(--slate); }
+
+    .md-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 36px; align-items: start; }
+    .md-section { margin-bottom: 38px; }
+    .md-section h2 { margin: 0 0 6px; font-family: var(--serif); font-weight: 400; font-size: 26px; letter-spacing: -0.03em; }
+    .md-section > p { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: var(--muted); max-width: 620px; }
+    .md-section table td:first-child { font-weight: 500; }
+    .check { width: 16px; height: 16px; fill: none; stroke: #2f4127; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+    .dash { color: var(--soft); }
+
+    .est { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px; margin-top: 14px; }
+    .est input { font-variant-numeric: tabular-nums; }
+    .est-out { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .est-out b { font-family: var(--serif); font-weight: 400; font-size: 32px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .est-out span { font-size: 13px; color: var(--muted); }
+
+    .features { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .feature { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; font-size: 13.5px; }
+    .feature small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+    .class-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; margin: 0; padding: 8px 20px; list-style: none; }
+    .class-grid li { padding: 11px 0; border-bottom: 1px solid var(--line); font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; letter-spacing: 0; }
+    .class-grid li:nth-last-child(-n + 4) { border-bottom: 0; }
+    .class-grid span { display: inline-block; width: 26px; color: var(--soft); }
+
+    .facts { position: sticky; top: 28px; padding: 6px 20px; }
+    .facts div { padding: 14px 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+    .facts div:first-child { border-top: 0; }
+    .facts b { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--ink); }
+
+    /* ---------- Usage ---------- */
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-tile { padding: 18px; }
+    .stat-tile small { font-size: 12px; color: var(--muted); }
+    .stat-tile b { display: block; margin-top: 8px; font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .stat-tile span { font-size: 12px; color: var(--soft); }
+
+    .chart-panel { position: relative; padding: 20px 20px 12px; margin-bottom: 20px; }
+    .chart-panel h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .chart-panel .sub { margin: 4px 0 14px; font-size: 12px; color: var(--muted); }
+    .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart .grid { stroke: rgba(12, 12, 12, 0.08); stroke-width: 1; }
+    .chart .axis { fill: var(--soft); font-size: 11px; font-family: var(--sans); letter-spacing: 0; }
+    .chart .bar { fill: var(--slate); transition: opacity 0.15s; }
+    .chart.hovering .bar { opacity: 0.35; }
+    .chart.hovering .bar.on { opacity: 1; }
+    .chart .hit { fill: transparent; cursor: default; }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #0c0c0c;
+      color: #ffffff;
+      font-size: 12px;
+      white-space: nowrap;
+      transform: translate(-50%, calc(-100% - 10px));
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .tooltip.show { opacity: 1; }
+    .tooltip b { font-variant-numeric: tabular-nums; }
+    details.table-view { margin-top: 10px; font-size: 12px; color: var(--muted); }
+    details.table-view summary { cursor: pointer; }
+
+    .packs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .pack { padding: 18px; display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; }
+    .pack b { font-family: var(--serif); font-weight: 400; font-size: 24px; letter-spacing: -0.03em; }
+    .pack span { font-size: 13px; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--soft); padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    td { padding: 13px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 0; }
+    .table-scroll { overflow-x: auto; }
+
+    .section-title { margin: 30px 0 12px; font-size: 15px; font-weight: 600; }
+
+    /* ---------- Keys ---------- */
+    .new-key { display: none; gap: 10px; align-items: end; padding: 18px 20px; margin-bottom: 16px; }
+    .new-key.open { display: flex; animation: rise-in 0.4s var(--ease) both; }
+    .new-key .field { flex: 1; }
+    .reveal-key { display: none; margin-bottom: 16px; padding: 16px 20px; background: #eef3ea; border-color: #cddcc3; }
+    .reveal-key.open { display: block; animation: rise-in 0.4s var(--ease) both; }
+    .reveal-key .row { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+    .reveal-key code { flex: 1; padding: 10px 12px; border-radius: 10px; background: #fff; overflow-x: auto; white-space: nowrap; }
+    .danger { color: #9b3b2b; }
+
+    /* ---------- Docs ---------- */
+    .docs { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 36px; }
+    .doc-nav { position: sticky; top: 28px; align-self: start; display: flex; flex-direction: column; gap: 2px; }
+    .doc-nav a { padding: 7px 10px; border-radius: 8px; font-size: 13px; color: var(--muted); text-decoration: none; }
+    .doc-nav a:hover { background: #f3f4f6; color: var(--ink); }
+    .doc { max-width: 720px; }
+    .doc section { padding-bottom: 34px; margin-bottom: 34px; border-bottom: 1px solid var(--line); scroll-margin-top: 28px; }
+    .doc section:last-child { border-bottom: 0; }
+    .doc h2 { margin: 0 0 10px; font-family: var(--serif); font-weight: 400; font-size: 26px; letter-spacing: -0.03em; }
+    .doc p, .doc li { font-size: 14.5px; line-height: 1.65; color: #3b3d42; }
+    .doc code:not(pre code) { padding: 2px 5px; border-radius: 5px; background: #eceef2; font-size: 12.5px; }
+    .doc pre.code { margin: 14px 0; }
+    .doc table { margin: 14px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; border-collapse: separate; border-spacing: 0; }
+
+    /* ---------- Settings ---------- */
+    .settings { max-width: 640px; display: flex; flex-direction: column; gap: 20px; }
+    .setting { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 14px; }
+    .setting:first-of-type { border-top: 0; }
+    .setting small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .setting select { width: auto; }
+
+    /* ---------- Paybox ---------- */
+    .paybox {
+      width: min(460px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--panel);
+      color: var(--ink);
+
+      overflow: auto;
+    }
+    .paybox[open] { animation: pay-in 0.35s var(--ease) both; }
+    .paybox::backdrop { background: rgba(12, 12, 12, 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade-in 0.25s ease both; }
+    @keyframes pay-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+    .pay-head { position: relative; overflow: hidden; padding: 18px 22px 14px; background: var(--sage); color: #1f2a1a; }
+    .pay-head svg.art { position: absolute; right: 58px; top: 50%; width: 76px; height: 76px; margin-top: -38px; pointer-events: none; }
+    .pay-head h2 { position: relative; margin: 0; font-family: var(--serif); font-weight: 400; font-size: 25px; letter-spacing: -0.03em; }
+    .pay-head p { position: relative; margin: 2px 0 0; font-size: 13px; opacity: 0.8; }
+    .pay-close { position: absolute; top: 12px; right: 12px; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.6); color: #1f2a1a; cursor: pointer; transition: background 0.15s; }
+    .pay-close:hover { background: #ffffff; }
+    .pay-body { padding: 16px 22px 18px; }
+    .paybox .label { margin-bottom: 6px; }
+    .paybox input, .paybox select { height: 38px; padding: 0 11px; }
+
+    .amounts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .amount { padding: 8px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+    .amount:hover { background: #f3f4f6; }
+    .amount[aria-checked="true"] { background: var(--button); border-color: var(--button); color: var(--button-ink); }
+    .amount-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+    .methods { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
+    .method { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+    .method:hover { background: #f3f4f6; }
+    .method[aria-checked="true"] { background: #fff; border-color: var(--ink); }
+    .patreon-mark { width: 20px; height: 20px; flex-shrink: 0; display: grid; place-items: center; border-radius: 6px; background: #ff424d; }
+    .patreon-mark svg { width: 14px; height: 14px; }
+    .patreon-mark.large { width: 40px; height: 40px; border-radius: 12px; }
+    .patreon-mark.large svg { width: 26px; height: 26px; }
+    .patreon-pane { display: flex; gap: 14px; align-items: flex-start; margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+    .patreon-pane[hidden], #cardPane[hidden] { display: none; }
+    .patreon-pane b { font-size: 14px; }
+    .patreon-pane p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+    .pay-fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .pay-fields .full { grid-column: 1 / -1; }
+    .pay-fields .half { grid-column: span 3; }
+    .pay-fields .third { grid-column: span 2; }
+    .pay-fields label { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .pay-fields input, .pay-fields select { font-variant-numeric: tabular-nums; }
+    .pay-fields input[aria-invalid="true"] { border-color: #c4705e; background: #fff; }
+    .card-input { position: relative; }
+    .card-input input { padding-right: 64px; letter-spacing: 0.02em; }
+    .card-brand { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); padding: 3px 6px; border-radius: 5px; background: #eceef2; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
+    .card-brand:empty { display: none; }
+    .pay-error { margin: 10px 0 0; font-size: 12px; color: #9b3b2b; }
+    .pay-secure button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }
+
+    .pay-summary { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+    .pay-summary div { display: flex; justify-content: space-between; padding: 3px 0; color: var(--muted); }
+    .pay-summary div:last-child { color: var(--ink); font-weight: 600; font-size: 15px; padding-top: 4px; }
+    .pay-submit { width: 100%; margin-top: 12px; }
+    .pay-submit .spinner { display: none; width: 14px; height: 14px; margin-right: 8px; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #ffffff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    .pay-submit.busy .spinner { display: inline-block; }
+    .pay-submit.busy .button-arrow { display: none; }
+    .pay-secure { display: block; padding-left: 22px; text-indent: -22px; margin: 10px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--soft); }
+    .pay-secure .icon { width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; }
+    .pay-secure [hidden] { display: none; }
+
+    .pay-done { padding: 34px 22px 26px; text-align: center; }
+    .pay-done[hidden], .pay-form[hidden] { display: none; }
+    .pay-done .tick { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: #dfe8d8; display: grid; place-items: center; animation: enter-pop 0.5s var(--ease) both; }
+    .pay-done .tick svg { width: 30px; height: 30px; fill: none; stroke: #2f4127; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; animation: tick-draw 0.45s 0.25s ease forwards; }
+    @keyframes tick-draw { to { stroke-dashoffset: 0; } }
+    .pay-done h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 26px; letter-spacing: -0.03em; }
+    .pay-done p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+    .pay-done .button { margin-top: 22px; min-width: 140px; }
+
+    @media (max-width: 520px) {
+      .amounts { grid-template-columns: repeat(2, 1fr); }
+      .pay-fields .half { grid-column: 1 / -1; }
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 50;
+      padding: 11px 16px;
+      border-radius: 999px;
+      background: #0c0c0c;
+      color: #ffffff;
+      font-size: 13px;
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.35s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- Short windows: the sidebar always fits ---------- */
+    /* If the links still don't fit, only they scroll; the credit balance and account stay visible. */
+    body:not(.side-collapsed) .side-nav { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+    body:not(.side-collapsed) .side-nav::-webkit-scrollbar { display: none; }
+    @media (max-height: 860px) {
+      .side { gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+      .side-link { padding-top: 7px; padding-bottom: 7px; }
+      .side-group { margin-top: 10px; margin-bottom: 4px; }
+      .credit-card { padding: 12px 14px; }
+      .credit-card b { margin: 2px 0 6px; font-size: 22px; }
+      .account { padding-top: 2px; padding-bottom: 2px; }
+    }
+    @media (max-height: 700px) {
+      .side-link { padding-top: 5px; padding-bottom: 5px; }
+      .credit-card small, .account small { display: none; }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1100px) {
+      .play { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      body { grid-template-columns: minmax(0, 1fr); }
+      .side { min-width: 0; }
+      .side-nav { min-width: 0; }
+      .side { position: sticky; z-index: 5; height: auto; flex-direction: row; align-items: center; gap: 12px; padding: 10px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .side-brand span, .badge, .side-group, .credit-card, .account, .side-toggle { display: none; }
+      body.side-collapsed { grid-template-columns: minmax(0, 1fr); }
+      .side-collapsed .side { padding: 10px 16px; }
+      .side-collapsed .side-text { display: inline; }
+      .side-collapsed .side-link { width: auto; padding: 8px 10px; }
+      .side-collapsed [data-tip]:hover::after { display: none; }
+      .side-nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+      .side-link { white-space: nowrap; padding: 8px 10px; font-size: 13px; }
+      .side-link .icon { display: none; }
+      main { padding: 22px 16px 56px; }
+      .model-list { grid-template-columns: 1fr; }
+      .packs { grid-template-columns: 1fr 1fr; }
+      .docs { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .md-head { grid-template-columns: 56px minmax(0, 1fr); }
+      .md-icon { width: 56px; height: 56px; border-radius: 14px; }
+      .md-actions { grid-column: 1 / -1; }
+      .md-stats { grid-template-columns: 1fr 1fr; }
+      .md-stats > div:nth-child(3) { border-left: 0; }
+      .md-stats > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+      .md-body { grid-template-columns: 1fr; }
+      .facts { position: static; order: -1; }
+      .features, .est, .ft-grid { grid-template-columns: minmax(0, 1fr); }
+      .class-grid { grid-template-columns: 1fr 1fr; }
+      .class-grid li:nth-last-child(-n + 4) { border-bottom: 1px solid var(--line); }
+      .class-grid li:nth-last-child(-n + 2) { border-bottom: 0; }
+      .doc-nav { display: none; }
+      .new-key.open { flex-direction: column; align-items: stretch; }
+    }
+
+    @media (max-width: 520px) {
+      .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat-tile b { font-size: 24px; }
+      .specs { grid-template-columns: 1fr 1fr 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="runway.css">
+</head>
+<body>
+  <script>try { if (localStorage.getItem('studio-side') === 'collapsed') document.body.classList.add('side-collapsed'); } catch {}</script>
+  <aside class="side">
+    <div class="side-top">
+      <a class="side-brand" href="#playground"><img src="logo.png" alt="Noble"><span>Studio</span><em class="badge">Prototype</em></a>
+      <button class="side-toggle" id="sideToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" data-tip="Collapse sidebar">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="chev" d="m15.5 10-2 2 2 2"/></svg>
+      </button>
+    </div>
+
+    <nav class="side-nav" aria-label="Studio">
+      <div class="side-group">Build</div>
+      <a class="side-link" href="#playground" data-tip="Playground"><svg class="icon" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><span class="side-text">Playground</span></a>
+      <a class="side-link" href="#models" data-tip="Models"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg><span class="side-text">Models</span></a>
+      <a class="side-link" href="#finetune" data-tip="Fine-tuning"><svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span class="side-text">Fine-tuning</span></a>
+      <a class="side-link" href="#docs" data-tip="Docs"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/></svg><span class="side-text">Docs</span></a>
+      <div class="side-group">Manage</div>
+      <a class="side-link" href="#usage" data-tip="Usage & credits"><svg class="icon" viewBox="0 0 24 24"><path d="M3 20h18M7 16v-5M12 16V6M17 16v-8"/></svg><span class="side-text">Usage &amp; credits</span></a>
+      <a class="side-link" href="#keys" data-tip="API keys"><svg class="icon" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l3 3M13.5 9.5l2 2"/></svg><span class="side-text">API keys</span></a>
+      <a class="side-link" href="#settings" data-tip="Settings"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="side-text">Settings</span></a>
+    </nav>
+
+    <a class="credit-card" href="#usage" data-tip="Credit balance $124.80" data-paybox>
+      <svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <g transform="translate(176 60) scale(0.62)" style="fill:#8ea584">
+          <g class="sun">
+            <circle r="44" />
+            <rect x="-13" y="-66" width="26" height="34" rx="2" /><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(45)" />
+            <rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(90)" /><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(135)" />
+            <rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(180)" /><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(225)" />
+            <rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(270)" /><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(315)" />
+          </g>
+        </g>
+      </svg>
+      <div>
+        <small>Credit balance</small>
+        <b data-credits>$124.80</b>
+        <span>Add credits →</span>
+      </div>
+      <em class="credit-short" data-credits-short>$125</em>
+    </a>
+
+    <div class="account">
+      <div class="avatar" data-tip="Noble Labs">NA</div>
+      <div class="side-text">Noble Labs<small>Owner</small></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ================= Playground ================= -->
+    <section class="view" id="view-playground">
+      <div class="view-head">
+        <div>
+          <h1 class="serif">Playground</h1>
+          <p>Try a model on an image, tune the settings, then copy the exact request into your code.</p>
+        </div>
+      </div>
+
+      <div class="play">
+        <div>
+          <div class="panel stage-wrap">
+            <div class="stage" id="stage">
+              <img id="stageImg" src="ponder-01.jpg" alt="Sample image: a misty lake with a chair on a dock">
+              <div id="dets"></div>
+              <div class="scan"></div>
+            </div>
+            <div class="stage-bar">
+              <button class="chip active" data-sample>Sample: lake dock</button>
+              <label class="chip">Upload image<input type="file" id="upload" accept="image/*" hidden></label>
+              <span class="meta" id="runMeta">Drop an image here, or run the sample</span>
+            </div>
+          </div>
+
+          <div class="panel panel-pad results">
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-tab="list">Detections</button>
+              <button class="tab" data-tab="json">Response</button>
+              <button class="tab" data-tab="code">Code</button>
+            </div>
+            <div data-pane="list"><div class="result-list" id="resultList"><div class="empty">Run the model to see detections.</div></div></div>
+            <div data-pane="json" hidden><pre class="code" id="jsonOut">// Run the model to see the raw response.</pre></div>
+            <div data-pane="code" hidden>
+              <div class="tabs" id="langTabs" style="max-width:280px">
+                <button class="tab active" data-lang="curl">cURL</button>
+                <button class="tab" data-lang="python">Python</button>
+                <button class="tab" data-lang="js">JavaScript</button>
+              </div>
+              <pre class="code" id="codeOut"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel panel-pad controls">
+          <div class="field">
+            <span class="label" id="modelLabel">Model</span>
+            <div class="picker" id="modelPicker">
+              <button class="picker-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="modelLabel modelCurrent">
+                <span class="picker-icon" data-icon><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" style="fill:var(--mist)"/><g style="fill:var(--slate)"><circle cx="9.5" cy="18" r="7"/><circle cx="26.5" cy="18" r="7"/><circle cx="18" cy="18" r="2"/></g></svg></span>
+                <span class="picker-text"><b id="modelCurrent">Ponder 01</b><small data-sub>Built for speed</small></span>
+                <svg class="picker-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <ul class="picker-menu" role="listbox" tabindex="-1" aria-labelledby="modelLabel">
+                <li class="picker-opt" role="option" aria-selected="true" data-value="ponder-01" data-name="Ponder 01" data-sub="Built for speed">
+                  <span class="picker-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" style="fill:var(--mist)"/><g style="fill:var(--slate)"><circle cx="9.5" cy="18" r="7"/><circle cx="26.5" cy="18" r="7"/><circle cx="18" cy="18" r="2"/></g></svg></span>
+                  <span class="picker-text"><b>Ponder 01</b><small>Built for speed</small></span>
+                  <svg class="picker-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                </li>
+                <li class="picker-opt" role="option" aria-disabled="true">
+                  <span class="picker-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" style="fill:var(--sage)"/><g transform="translate(18 19) scale(0.72)" style="fill:var(--forest)"><circle r="11"/><rect x="-3.5" y="-17" width="7" height="9" rx="1"/><rect x="-3.5" y="-17" width="7" height="9" rx="1" transform="rotate(45)"/><rect x="-3.5" y="-17" width="7" height="9" rx="1" transform="rotate(90)"/><rect x="-3.5" y="-17" width="7" height="9" rx="1" transform="rotate(-45)"/><rect x="-3.5" y="-17" width="7" height="9" rx="1" transform="rotate(-90)"/></g></svg></span>
+                  <span class="picker-text"><b>What's next</b><small>Larger models, in training</small></span>
+                  <span class="pill">Soon</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-row"><label class="label" for="thresh">Confidence threshold</label><output id="threshOut">0.50</output></div>
+            <input type="range" id="thresh" min="0" max="0.99" step="0.01" value="0.5">
+          </div>
+          <div class="field">
+            <div class="field-row"><label class="label" for="maxDet">Max detections</label><output id="maxOut">100</output></div>
+            <input type="range" id="maxDet" min="1" max="100" step="1" value="100">
+          </div>
+          <div class="field">
+            <div class="field-row"><span class="label">Show labels</span><button class="switch" id="labelsSw" role="switch" aria-checked="true" aria-label="Show labels"></button></div>
+          </div>
+          <button class="button primary" id="runBtn"><span class="button-arrow">→</span><span class="button-label">Run Ponder 01</span></button>
+          <p class="cost">$0.25 per 1M billable boxes. Every box above 0.25 confidence is billed, even if your threshold hides it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Models ================= -->
+    <section class="view" id="view-models">
+      <div class="view-head">
+        <div>
+          <h1 class="serif">Models</h1>
+          <p>Every Noble model is trained on our large-scale foundation and shares one API. Switching models is a one-word change.</p>
+        </div>
+      </div>
+
+      <div class="model-list">
+        <article class="panel model-tile">
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 640 280" preserveAspectRatio="xMidYMid meet">
+              <rect width="640" height="280" style="fill:var(--mist)" />
+              <g style="fill:var(--slate)">
+                <g class="lens lens-l"><circle cx="150" cy="140" r="105" /></g>
+                <g class="lens lens-r"><circle cx="490" cy="140" r="105" /></g>
+                <circle class="shape breathe" cx="320" cy="140" r="40" />
+              </g>
+            </svg>
+          </div>
+          <div class="body">
+            <span class="pill live">Available</span>
+            <h3>Ponder 01</h3>
+            <p>Our first model, built for speed. Detects 20 everyday classes, from people and vehicles to animals and food, for real-time feeds.</p>
+            <div class="specs">
+              <div>Model ID<b class="mono">ponder-01</b></div>
+              <div>Input<b>Image, video frame</b></div>
+              <div>Price<b>$0.25 / 1M boxes</b></div>
+            </div>
+            <div class="tile-actions">
+              <a class="button primary" href="#playground"><span class="button-arrow">→</span><span class="button-label">Try in Playground</span></a>
+              <a class="ghost" href="#models/ponder-01">Learn more</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel model-tile soon">
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 640 280" preserveAspectRatio="xMidYMid meet">
+              <rect width="640" height="280" style="fill:var(--sage)" />
+              <g transform="translate(470 140) scale(0.52)" style="fill:var(--forest)">
+                <g class="shape spin">
+                  <circle r="150" />
+                  <rect x="-44" y="-220" width="88" height="110" rx="3" /><rect x="-44" y="-220" width="88" height="110" rx="3" transform="rotate(45)" />
+                  <rect x="-44" y="-220" width="88" height="110" rx="3" transform="rotate(90)" /><rect x="-44" y="-220" width="88" height="110" rx="3" transform="rotate(135)" />
+                  <rect x="-44" y="-220" width="88" height="110" rx="3" transform="rotate(180)" /><rect x="-44" y="-220" width="88" height="110" rx="3" transform="rotate(225)" />
+                  <rect x="-44" y="-220" width="88" height="110" rx="3" transform="rotate(270)" /><rect x="-44" y="-220" width="88" height="110" rx="3" transform="rotate(315)" />
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="body">
+            <span class="pill">In training</span>
+            <h3>What's next</h3>
+            <p>Larger models for harder scenes are on the way. We'll email you when early access opens.</p>
+            <div class="specs">
+              <div>Model ID<b class="mono">—</b></div>
+              <div>Focus<b>Scale</b></div>
+              <div>Status<b>Coming soon</b></div>
+            </div>
+            <button class="ghost" data-toast="You're on the list. We'll email you when early access opens.">Notify me</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= Fine-tuning ================= -->
+    <section class="view" id="view-finetune">
+      <div class="view-head">
+        <div>
+          <h1 class="serif">Fine-tuning</h1>
+          <p>Train Ponder 01 on your own dataset, with your own labels. When training finishes, call your model by its ID, exactly like Ponder 01.</p>
+        </div>
+      </div>
+
+      <div class="ft-grid">
+        <form class="panel panel-pad ft-form" id="ftForm" novalidate>
+          <h2>New fine-tune</h2>
+          <div class="ft-lock" id="ftLock" role="status" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span id="ftLockText"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="ftName">Project name</label>
+            <input type="text" id="ftName" placeholder="e.g. warehouse-forklifts" autocomplete="off" maxlength="40">
+            <p class="id-preview">Your model ID: <code id="ftId">noble-labs/project_name</code></p>
+          </div>
+
+          <div class="field">
+            <span class="label">Dataset</span>
+            <div class="drop" id="ftDrop">
+              <b>Drop your dataset here</b>
+              <span>A .zip in Noble format, up to 10 GB</span>
+              <div class="row">
+                <label class="ghost">Choose file<input type="file" id="ftFile" accept=".zip" hidden></label>
+                <button class="ghost" type="button" id="ftSample">Use a sample dataset</button>
+              </div>
+            </div>
+            <div class="file-row" id="ftFileRow" hidden>
+              <span class="picker-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" style="fill:var(--sage)"/><g style="fill:var(--forest)"><circle cx="9.5" cy="18" r="7"/><circle cx="26.5" cy="18" r="7"/><circle cx="18" cy="18" r="2"/></g></svg></span>
+              <div class="grow"><b id="ftFileName"></b><small id="ftFileSize"></small></div>
+              <button class="ghost" type="button" id="ftRemove">Remove</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label">Base model</span>
+            <div class="base-model"><span class="picker-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" style="fill:var(--mist)"/><g style="fill:var(--slate)"><circle cx="9.5" cy="18" r="7"/><circle cx="26.5" cy="18" r="7"/><circle cx="18" cy="18" r="2"/></g></svg></span><div>Ponder 01<small>More base models when they launch</small></div></div>
+          </div>
+
+          <p class="field-error" id="ftError" hidden></p>
+          <button class="button primary" type="submit" id="ftStart" disabled><span class="button-arrow">→</span><span class="button-label">Start fine-tune</span></button>
+          <p class="id-preview">Training costs <b>$0.50 per hour or part of an hour</b>, paid from your credits as it runs. You can run one fine-tune at a time, and the next can start 24 hours after the last one finishes.</p>
+        </form>
+
+        <aside class="panel panel-pad ft-guide">
+          <h2>Noble dataset format</h2>
+<pre class="code">dataset.zip
+├── images/
+│   ├── 0001.jpg
+│   └── 0002.jpg
+└── labels.jsonl</pre>
+          <p class="label">labels.jsonl: one line per image</p>
+<pre class="code">{ <span class="k">"image"</span>: <span class="s">"images/0001.jpg"</span>,
+  <span class="k">"boxes"</span>: [
+    { <span class="k">"label"</span>: <span class="s">"forklift"</span>,
+      <span class="k">"box"</span>: [0.12, 0.40, 0.30, 0.35] }
+  ] }</pre>
+          <ul>
+            <li>Labels can be anything, not just Ponder 01's 20 classes.</li>
+            <li>Boxes are <code>[x, y, width, height]</code>, normalized 0–1 from the top-left, like API responses.</li>
+            <li>JPG, PNG, or WebP images. The whole .zip must be under 10 GB.</li>
+          </ul>
+        </aside>
+      </div>
+
+      <h2 class="section-title">Your fine-tunes</h2>
+      <div class="panel table-scroll">
+        <table>
+          <thead><tr><th>Model ID</th><th>Status</th><th class="num">Dataset</th><th class="num">Training</th><th>Created</th><th></th></tr></thead>
+          <tbody id="ftRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= Model detail: Ponder 01 ================= -->
+    <section class="view" id="view-model-ponder-01">
+      <a class="crumb" href="#models">← Models</a>
+
+      <div class="md-head">
+        <div class="md-icon" aria-hidden="true">
+          <svg viewBox="0 0 72 72">
+            <rect width="72" height="72" style="fill:var(--mist)" />
+            <g style="fill:var(--slate)"><circle cx="19" cy="36" r="14" /><circle cx="53" cy="36" r="14" /><circle cx="36" cy="36" r="4" /></g>
+          </svg>
+        </div>
+        <div>
+          <h1 class="serif">Ponder 01</h1>
+          <p>Our first model, built for speed. Ponder 01 finds and boxes 20 classes of everyday objects, including people, vehicles, animals, and food, in an image or video frame. Fast enough for live feeds.</p>
+        </div>
+        <div class="md-actions">
+          <a class="button primary" href="#playground"><span class="button-arrow">→</span><span class="button-label">Try in Playground</span></a>
+          <a class="ghost" href="#docs/detect">API reference</a>
+        </div>
+      </div>
+
+      <div class="panel md-stats">
+        <div>
+          <small>Intelligence</small>
+          <div class="rating" role="img" aria-label="3 out of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+          <span>Balanced</span>
+        </div>
+        <div>
+          <small>Speed</small>
+          <div class="rating" role="img" aria-label="5 out of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          <span>Fastest</span>
+        </div>
+        <div>
+          <small>Price</small>
+          <b>$0.25</b>
+          <span>per 1M billable boxes</span>
+        </div>
+        <div>
+          <small>Input → Output</small>
+          <b>Image → Boxes</b>
+          <span>With labels and confidence</span>
+        </div>
+      </div>
+
+      <div class="md-body">
+        <div>
+          <section class="md-section">
+            <h2>Pricing</h2>
+            <p>You pay for boxes, not images. Every box Ponder 01 finds above 0.25 confidence is billable. Your threshold only filters what comes back, so with a threshold of 0.95 you still pay for boxes between 0.25 and 0.95.</p>
+            <div class="panel table-scroll">
+              <table>
+                <thead><tr><th>What</th><th class="num">Price</th></tr></thead>
+                <tbody>
+                  <tr><td>Boxes above 0.25 confidence</td><td class="num">$0.25 per 1M</td></tr>
+                  <tr><td>Boxes above 0.25 hidden by your threshold</td><td class="num">$0.25 per 1M</td></tr>
+                  <tr><td>Boxes at 0.25 confidence or below</td><td class="num">Free</td></tr>
+                  <tr><td>Images sent</td><td class="num">Free</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel est">
+              <div class="field"><label class="label" for="estImages">Images per month</label><input type="number" id="estImages" min="0" step="1000" value="1000000"></div>
+              <div class="field" style="margin-top:0"><label class="label" for="estBoxes">Boxes above 0.25 per image</label><input type="number" id="estBoxes" min="0" step="1" value="20"></div>
+              <div class="est-out"><span id="estBoxesOut">20M billable boxes per month</span><b id="estCost">$5.00</b></div>
+            </div>
+          </section>
+
+          <section class="md-section">
+            <h2>Modalities</h2>
+            <p>Send an image or video frame, get back boxes, labels and confidence scores.</p>
+            <div class="panel table-scroll">
+              <table>
+                <thead><tr><th>Modality</th><th>Input</th><th>Output</th></tr></thead>
+                <tbody>
+                  <tr><td>Image</td><td><svg class="check" viewBox="0 0 24 24" aria-label="Yes"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td><td><span class="dash" aria-label="No">—</span></td></tr>
+                  <tr><td>Video frame</td><td><svg class="check" viewBox="0 0 24 24" aria-label="Yes"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td><td><span class="dash" aria-label="No">—</span></td></tr>
+                  <tr><td>Text prompt</td><td><span class="muted small">Not supported</span></td><td><span class="dash" aria-label="No">—</span></td></tr>
+                  <tr><td>Bounding boxes</td><td><span class="dash" aria-label="No">—</span></td><td><svg class="check" viewBox="0 0 24 24" aria-label="Yes"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td></tr>
+                  <tr><td>Labels and confidence</td><td><span class="dash" aria-label="No">—</span></td><td><svg class="check" viewBox="0 0 24 24" aria-label="Yes"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="md-section">
+            <h2>Classes</h2>
+            <p>Every box Ponder 01 returns carries one of these 20 labels.</p>
+            <ol class="panel class-grid">
+              <li><span>01</span>person</li>
+              <li><span>02</span>car</li>
+              <li><span>03</span>bicycle</li>
+              <li><span>04</span>motorcycle</li>
+              <li><span>05</span>bus</li>
+              <li><span>06</span>truck</li>
+              <li><span>07</span>animal</li>
+              <li><span>08</span>bird</li>
+              <li><span>09</span>backpack</li>
+              <li><span>10</span>handbag</li>
+              <li><span>11</span>suitcase</li>
+              <li><span>12</span>bottle</li>
+              <li><span>13</span>cup</li>
+              <li><span>14</span>chair</li>
+              <li><span>15</span>table</li>
+              <li><span>16</span>laptop</li>
+              <li><span>17</span>phone</li>
+              <li><span>18</span>book</li>
+              <li><span>19</span>food</li>
+              <li><span>20</span>traffic light</li>
+            </ol>
+          </section>
+
+          <section class="md-section">
+            <h2>Features</h2>
+            <div class="features">
+              <div class="panel feature"><svg class="check" viewBox="0 0 24 24" aria-label="Yes"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div>Single pass<small>Finds all 20 classes at once.</small></div></div>
+              <div class="panel feature"><svg class="check" viewBox="0 0 24 24" aria-label="Yes"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div>20 everyday classes<small>People, vehicles, animals, food, and common objects. See the full list below.</small></div></div>
+              <div class="panel feature"><svg class="check" viewBox="0 0 24 24" aria-label="Yes"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div>Confidence threshold<small>Return only boxes above the score you choose.</small></div></div>
+              <div class="panel feature"><svg class="check" viewBox="0 0 24 24" aria-label="Yes"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><div>Max detections<small>Cap how many boxes come back per image.</small></div></div>
+            </div>
+          </section>
+
+          <section class="md-section">
+            <h2>Endpoints</h2>
+            <div class="panel table-scroll">
+              <table>
+                <tbody><tr><td class="mono">POST /v1/detect</td><td>Find and box objects in an image</td><td class="num"><svg class="check" viewBox="0 0 24 24" aria-label="Yes"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="md-section">
+            <h2>Rate limits</h2>
+            <div class="panel table-scroll">
+              <table>
+                <thead><tr><th>Tier</th><th class="num">Requests per second</th></tr></thead>
+                <tbody>
+                  <tr><td>New organizations</td><td class="num">60</td></tr>
+                  <tr><td>Higher limits</td><td class="num"><a href="mailto:noble.machinelearning@gmail.com">On request</a></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <aside class="panel facts">
+          <div>Model ID<b class="mono">ponder-01</b></div>
+          <div>Median latency<b>38 ms</b></div>
+          <div>Billable above<b>0.25 confidence</b></div>
+          <div>Max detections<b>100 per image</b></div>
+          <div>Max image size<b>20 MB</b></div>
+          <div>Classes<b>20</b></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= Usage & credits ================= -->
+    <section class="view" id="view-usage">
+      <div class="view-head">
+        <div>
+          <h1 class="serif">Usage &amp; credits</h1>
+          <p>Credits are a dollar balance shared across your organization. Ponder 01 costs $0.25 per 1M billable boxes: every box above 0.25 confidence, whatever threshold you set. Fine-tuning costs $0.50 per hour of training, or part of an hour.</p>
+        </div>
+        <button class="button primary" type="button" data-paybox><span class="button-arrow">→</span><span class="button-label">Add credits</span></button>
+      </div>
+
+      <div class="stats">
+        <div class="panel stat-tile"><small>Credit balance</small><b data-credits>$124.80</b><span data-images>≈ 499M boxes on Ponder 01</span></div>
+        <div class="panel stat-tile"><small>Detection spend this month</small><b id="monthUsed">—</b><span>in credits</span></div>
+        <div class="panel stat-tile"><small>Billable boxes this month</small><b id="monthReq">—</b><span>across all keys</span></div>
+        <div class="panel stat-tile"><small>Median latency</small><b>38 ms</b><span>last 30 days</span></div>
+      </div>
+
+      <div class="panel chart-panel">
+        <h2>Daily detection spend</h2>
+        <p class="sub">Last 30 days</p>
+        <div class="chart" id="chart"></div>
+        <div class="tooltip" id="tip"></div>
+        <details class="table-view"><summary>View as table</summary><div class="table-scroll"><table id="chartTable"></table></div></details>
+      </div>
+
+      <h2 class="section-title" id="buy">Add credits</h2>
+      <div class="packs">
+        <button class="panel pack" data-pack="1000"><b>$10</b><span>≈ 40M billable boxes</span></button>
+        <button class="panel pack" data-pack="10000"><b>$100</b><span>≈ 400M billable boxes</span></button>
+        <button class="panel pack" data-pack="100000"><b>$1,000</b><span>≈ 4B billable boxes</span></button>
+        <button class="panel pack" data-pack="500000"><b>$5,000</b><span>≈ 20B billable boxes</span></button>
+      </div>
+
+      <h2 class="section-title">Training</h2>
+      <div class="panel table-scroll">
+        <table>
+          <thead><tr><th>Fine-tune</th><th>Status</th><th class="num">Hours</th><th class="num">Cost</th></tr></thead>
+          <tbody id="trainUsage"></tbody>
+        </table>
+      </div>
+      <p class="id-preview">Training is billed at $0.50 per hour or part of an hour, so a 20-minute run costs $0.50 and a 3.2-hour run costs $2.00.</p>
+
+      <h2 class="section-title">Usage by key</h2>
+      <div class="panel table-scroll">
+        <table>
+          <thead><tr><th>Key</th><th class="num">Billable boxes</th><th class="num">Spend</th><th class="num">Share</th></tr></thead>
+          <tbody id="byKey"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= API keys ================= -->
+    <section class="view" id="view-keys">
+      <div class="view-head">
+        <div>
+          <h1 class="serif">API keys</h1>
+          <p>Keys authenticate your requests. Keep them secret and rotate any key you think has leaked.</p>
+        </div>
+        <button class="button primary" id="newKeyBtn"><span class="button-arrow">→</span><span class="button-label">Create key</span></button>
+      </div>
+
+      <form class="panel new-key" id="newKeyForm">
+        <div class="field">
+          <label class="label" for="keyName">Key name</label>
+          <input type="text" id="keyName" placeholder="e.g. production-server" autocomplete="off">
+        </div>
+        <button class="button primary" type="submit">Create</button>
+        <button class="ghost" type="button" id="cancelKey">Cancel</button>
+      </form>
+
+      <div class="panel reveal-key" id="revealKey">
+        <b>Copy your new key now.</b> <span class="muted small">For your security, you won't be able to see it again.</span>
+        <div class="row"><code class="mono" id="newKeyValue"></code><button class="ghost" id="copyKey">Copy</button></div>
+      </div>
+
+      <div class="panel table-scroll">
+        <table>
+          <thead><tr><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th></th></tr></thead>
+          <tbody id="keyRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= Docs ================= -->
+    <section class="view" id="view-docs">
+      <div class="view-head">
+        <div>
+          <h1 class="serif">Docs</h1>
+          <p>Everything you need to call Noble models from your own code.</p>
+        </div>
+      </div>
+
+      <div class="docs">
+        <nav class="doc-nav">
+          <a href="#docs/quickstart">Quickstart</a>
+          <a href="#docs/auth">Authentication</a>
+          <a href="#docs/detect">Detect endpoint</a>
+          <a href="#docs/response">Response format</a>
+          <a href="#docs/classes">Classes</a>
+          <a href="#docs/finetune">Fine-tuning</a>
+          <a href="#docs/pricing">Pricing</a>
+          <a href="#docs/errors">Errors</a>
+          <a href="#docs/limits">Rate limits</a>
+        </nav>
+
+        <div class="doc">
+          <section id="doc-quickstart">
+            <h2>Quickstart</h2>
+            <p>Create a key on the <a href="#keys">API keys</a> page, then send an image to the detect endpoint. You'll get back every object Ponder 01 finds from its 20 classes.</p>
+<pre class="code">curl https://api.noble.ai/v1/detect \
+  -H <span class="s">"Authorization: Bearer $NOBLE_API_KEY"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d '{ <span class="k">"model"</span>: <span class="s">"ponder-01"</span>, <span class="k">"image"</span>: <span class="s">"https://example.com/photo.jpg"</span> }'</pre>
+          </section>
+
+          <section id="doc-auth">
+            <h2>Authentication</h2>
+            <p>Send your key as a bearer token in the <code>Authorization</code> header. Keys are scoped to your organization and draw from its shared credit balance.</p>
+            <p>Never ship a key in client-side code. Call Noble from your server and pass results to your app.</p>
+          </section>
+
+          <section id="doc-detect">
+            <h2>Detect endpoint</h2>
+            <p><code>POST /v1/detect</code> finds and boxes every object in an image that belongs to one of Ponder 01's 20 classes.</p>
+            <table>
+              <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">model</td><td>string</td><td>Model ID, e.g. <code>ponder-01</code>.</td></tr>
+                <tr><td class="mono">image</td><td>string</td><td>An image URL, or base64 data.</td></tr>
+                <tr><td class="mono">threshold</td><td>number</td><td>Minimum confidence to return, 0–1. Default <code>0.5</code>. Doesn't change billing; see <a href="#docs/pricing">Pricing</a>.</td></tr>
+                <tr><td class="mono">max_detections</td><td>integer</td><td>Upper limit on returned boxes. Default <code>100</code>.</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="doc-response">
+            <h2>Response format</h2>
+            <p>Boxes are normalized to the image size, as <code>[x, y, width, height]</code> from the top-left corner, so they work at any resolution.</p>
+<pre class="code">{
+  <span class="k">"model"</span>: <span class="s">"ponder-01"</span>,
+  <span class="k">"latency_ms"</span>: 38,
+  <span class="k">"detections"</span>: [
+    { <span class="k">"label"</span>: <span class="s">"chair"</span>, <span class="k">"score"</span>: 0.987, <span class="k">"box"</span>: [0.773, 0.56, 0.074, 0.084] }
+  ],
+  <span class="k">"usage"</span>: { <span class="k">"billable_boxes"</span>: 1 }
+}</pre>
+          </section>
+
+          <section id="doc-classes">
+            <h2>Classes</h2>
+            <p>Every <code>label</code> is one of these 20 values: <code>person</code>, <code>car</code>, <code>bicycle</code>, <code>motorcycle</code>, <code>bus</code>, <code>truck</code>, <code>animal</code>, <code>bird</code>, <code>backpack</code>, <code>handbag</code>, <code>suitcase</code>, <code>bottle</code>, <code>cup</code>, <code>chair</code>, <code>table</code>, <code>laptop</code>, <code>phone</code>, <code>book</code>, <code>food</code>, <code>traffic light</code>.</p>
+          </section>
+
+          <section id="doc-finetune">
+            <h2>Fine-tuning</h2>
+            <p>Train Ponder 01 on your own labels from the <a href="#finetune">Fine-tuning</a> page. Upload a .zip in Noble format, up to 10 GB: an <code>images/</code> folder plus a <code>labels.jsonl</code> file with one line per image.</p>
+            <p>Training costs <b>$0.50 per hour or part of an hour</b> and is paid from your credit balance as it runs. A 20-minute run costs $0.50; a 3.2-hour run costs $2.00.</p>
+            <p>You can run <b>one fine-tune at a time</b>. After it finishes, the next one can start 24 hours later.</p>
+            <p>When training finishes, your model's ID is <code>username/project_name</code>. Use it anywhere you'd use <code>ponder-01</code>:</p>
+<pre class="code">curl https://api.noble.ai/v1/detect \
+  -H <span class="s">"Authorization: Bearer $NOBLE_API_KEY"</span> \
+  -d '{ <span class="k">"model"</span>: <span class="s">"noble-labs/warehouse-forklifts"</span>, <span class="k">"image"</span>: <span class="s">"https://example.com/photo.jpg"</span> }'</pre>
+          </section>
+
+          <section id="doc-pricing">
+            <h2>Pricing</h2>
+            <p>You pay for boxes, not images. Ponder 01 costs <b>$0.25 per 1M billable boxes</b>. Every box Ponder 01 finds with a confidence score above <code>0.25</code> is billable, whatever you set <code>threshold</code> to. The threshold filters the response, not the bill: with <code>"threshold": 0.95</code> you still pay for boxes scoring between 0.25 and 0.95. Boxes at or below 0.25 are always free.</p>
+            <p>Fine-tuning is billed separately, at $0.50 per hour of training or part of an hour.</p>
+            <p>Each response reports <code>usage.billable_boxes</code>, which includes boxes your threshold filtered out. The charge comes out of your organization's dollar credit balance.</p>
+          </section>
+
+          <section id="doc-errors">
+            <h2>Errors</h2>
+            <table>
+              <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">401</td><td>Missing or invalid API key.</td></tr>
+                <tr><td class="mono">402</td><td>Your organization is out of credits.</td></tr>
+                <tr><td class="mono">413</td><td>Image is larger than 20 MB.</td></tr>
+                <tr><td class="mono">429</td><td>Too many requests. Back off and retry.</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="doc-limits">
+            <h2>Rate limits</h2>
+            <p>New organizations start at 60 requests per second. Need more? Email <a href="mailto:noble.machinelearning@gmail.com">noble.machinelearning@gmail.com</a> and we'll raise it.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Settings ================= -->
+    <section class="view" id="view-settings">
+      <div class="view-head">
+        <div>
+          <h1 class="serif">Settings</h1>
+          <p>Organization details, alerts, and data handling.</p>
+        </div>
+      </div>
+
+      <div class="settings">
+        <div class="panel panel-pad">
+          <div class="field"><label class="label" for="orgName">Organization name</label><input type="text" id="orgName" value="Noble Labs"></div>
+          <div class="field"><label class="label" for="username">Username</label><input type="text" id="username" value="noble-labs" readonly><p class="id-preview">Fine-tuned models are named <code>noble-labs/project_name</code>.</p></div>
+          <div class="field"><label class="label" for="billEmail">Billing email</label><input type="email" id="billEmail" value="billing@example.com"></div>
+        </div>
+        <div class="panel panel-pad">
+          <div class="setting"><div>Low-balance alerts<small>Email when your balance drops below $10.</small></div><button class="switch" role="switch" aria-checked="true" aria-label="Low-balance alerts"></button></div>
+          <div class="setting"><div>Auto top-up<small>Add $100 when your balance runs low.</small></div><button class="switch" role="switch" aria-checked="false" aria-label="Auto top-up"></button></div>
+          <div class="setting"><div>Image retention<small>How long we keep images you send.</small></div>
+            <select aria-label="Image retention"><option>Don't store</option><option selected>7 days</option><option>30 days</option></select></div>
+        </div>
+        <div><button class="button primary" data-toast="Settings saved."><span class="button-arrow">→</span><span class="button-label">Save changes</span></button></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Paybox: prototype checkout. Nothing is charged, stored, or sent anywhere. -->
+  <dialog class="paybox" id="paybox" aria-labelledby="payTitle">
+    <button class="pay-close" type="button" data-pay-close aria-label="Close">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+
+    <form class="pay-form" id="payForm" method="dialog" novalidate>
+      <div class="pay-head">
+        <svg class="art" viewBox="-110 -110 220 220" aria-hidden="true"><g class="shape spin" style="fill:#8ea584"><circle r="44"/><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(0)"/><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(45)"/><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(90)"/><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(135)"/><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(180)"/><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(225)"/><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(270)"/><rect x="-13" y="-66" width="26" height="34" rx="2" transform="rotate(315)"/></g></svg>
+        <h2 id="payTitle">Add credits</h2>
+        <p>Balance <b data-credits>$124.80</b>. Credits never expire.</p>
+      </div>
+
+      <div class="pay-body">
+        <span class="label" id="amountLabel">Amount</span>
+        <div class="amounts" role="radiogroup" aria-labelledby="amountLabel">
+          <button class="amount" type="button" role="radio" aria-checked="false" data-amount="1000">$10</button>
+          <button class="amount" type="button" role="radio" aria-checked="true" data-amount="10000">$100</button>
+          <button class="amount" type="button" role="radio" aria-checked="false" data-amount="100000">$1,000</button>
+          <button class="amount" type="button" role="radio" aria-checked="false" data-amount="500000">$5,000</button>
+        </div>
+        <p class="amount-note" id="amountNote"></p>
+
+        <div class="methods" role="radiogroup" aria-label="Pay with">
+          <button class="method" type="button" role="radio" aria-checked="true" data-method="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>Card</button>
+          <button class="method" type="button" role="radio" aria-checked="false" data-method="patreon"><span class="patreon-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14.5" cy="9.5" r="5.5" fill="#fff"/><rect x="4.5" y="4" width="3" height="16" rx="0.5" fill="#fff"/></svg></span>Patreon</button>
+        </div>
+
+        <div id="cardPane">
+        <div class="pay-fields">
+          <div class="full">
+            <label for="cardNumber">Card number</label>
+            <div class="card-input">
+              <input type="text" id="cardNumber" inputmode="numeric" autocomplete="off" placeholder="1234 1234 1234 1234">
+              <span class="card-brand" id="cardBrand"></span>
+            </div>
+          </div>
+          <div class="third"><label for="cardExp">Expiry</label><input type="text" id="cardExp" inputmode="numeric" autocomplete="off" placeholder="MM / YY"></div>
+          <div class="third"><label for="cardCvc">CVC</label><input type="text" id="cardCvc" inputmode="numeric" autocomplete="off" placeholder="123"></div>
+          <div class="third"><label for="cardZip">ZIP / Postal</label><input type="text" id="cardZip" autocomplete="off" placeholder="94107"></div>
+          <div class="half"><label for="cardName">Name on card</label><input type="text" id="cardName" autocomplete="off" placeholder="Full name"></div>
+          <div class="half">
+            <label for="cardCountry">Country</label>
+            <select id="cardCountry"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Germany</option><option>France</option><option>Japan</option><option>Singapore</option><option>Australia</option><option>Other</option></select>
+          </div>
+        </div>
+        </div>
+
+        <div class="patreon-pane" id="patreonPane" hidden>
+          <span class="patreon-mark large"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14.5" cy="9.5" r="5.5" fill="#fff"/><rect x="4.5" y="4" width="3" height="16" rx="0.5" fill="#fff"/></svg></span>
+          <div>
+            <b>Pay with your Patreon account</b>
+            <p id="patreonText">You'll confirm $100.00 on Patreon, then come straight back here. Credits are added as soon as Patreon confirms.</p>
+          </div>
+        </div>
+        <p class="pay-error" id="payError" role="alert" hidden></p>
+
+        <div class="pay-summary">
+          <div><span>New balance</span><span id="sumBalance">$224.80</span></div>
+          <div><span>Total due today</span><span id="sumTotal">$100.00</span></div>
+        </div>
+
+        <button class="button primary pay-submit" type="submit" id="paySubmit"><span class="spinner" aria-hidden="true"></span><span class="button-arrow">→</span><span class="button-label">Pay $100.00</span></button>
+        <p class="pay-secure">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span id="paySecureText">Prototype checkout: no charge is made, and card details are never saved or sent.</span>
+          <span id="payTestHint">Try <button type="button" id="testCard">4242 4242 4242 4242</button>.</span>
+        </p>
+      </div>
+    </form>
+
+    <div class="pay-done" id="payDone" hidden>
+      <div class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+      <h2 id="doneTitle">$100.00 added</h2>
+      <p id="doneText">Your balance is now $224.80.</p>
+      <button class="button primary" type="button" data-pay-close>Done</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+    const fmt = (n) => n.toLocaleString('en-US');
+
+    // Credits are dollars, kept here in cents. Ponder 01 costs $0.25 per 1M billable boxes.
+    // A box is billable when its confidence is above 0.25, regardless of the user's threshold.
+    const PRICE_PER_M = 0.25, BILLABLE_ABOVE = 0.25;
+    const BOXES_PER_CENT = 1e6 / PRICE_PER_M / 100;
+    const compact = (n) => Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+    const tinyUsd = (dollars) => '$' + dollars.toLocaleString('en-US', { maximumSignificantDigits: 2, maximumFractionDigits: 10 });
+    const usd = (cents) => '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    let credits = 12480;
+    const setCredits = (n) => {
+      credits = n;
+      $$('[data-credits]').forEach((el) => (el.textContent = usd(credits)));
+      $$('[data-credits-short]').forEach((el) => (el.textContent = '$' + (credits < 100000 ? Math.floor(credits / 100) : compact(credits / 100))));
+      $('.credit-card').dataset.tip = 'Credit balance ' + usd(credits);
+      $$('[data-images]').forEach((el) => (el.textContent = `≈ ${compact(credits * BOXES_PER_CENT)} boxes on Ponder 01`));
+    };
+
+    const toastEl = $('#toast');
+    let toastTimer;
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+    $$('[data-toast]').forEach((b) => b.addEventListener('click', () => toast(b.dataset.toast)));
+    $$('.switch').forEach((sw) => sw.addEventListener('click', () => sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') !== 'true')));
+
+    // ---------- Collapsible sidebar ----------
+    const sideToggle = $('#sideToggle');
+    function syncSide() {
+      const collapsed = document.body.classList.contains('side-collapsed');
+      sideToggle.setAttribute('aria-expanded', !collapsed);
+      sideToggle.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      sideToggle.dataset.tip = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    }
+    sideToggle.addEventListener('click', () => {
+      const collapsed = document.body.classList.toggle('side-collapsed');
+      try { localStorage.setItem('studio-side', collapsed ? 'collapsed' : 'open'); } catch {}
+      syncSide();
+      // The usage chart is drawn at its pixel width, so redraw once the column settles.
+      setTimeout(drawChart, 380);
+    });
+    syncSide();
+
+    // ---------- Routing: #view, #docs/section or #models/model ----------
+    function route() {
+      const [view, sub] = (location.hash.slice(1) || 'playground').split('/');
+      const target = view === 'models' && sub ? $('#view-model-' + sub) : $('#view-' + view);
+      if (!target) {
+        // In-page anchors such as #buy live inside a view.
+        const anchor = document.getElementById(view);
+        if (anchor) anchor.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      $$('.view').forEach((v) => v.classList.toggle('active', v === target));
+      $$('.side-link').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + view));
+      if (view === 'docs' && sub) $('#doc-' + sub)?.scrollIntoView({ behavior: 'smooth' });
+      else scrollTo(0, 0);
+    }
+    addEventListener('hashchange', route);
+    route();
+
+    // ---------- Playground ----------
+    // Simulated Ponder 01 output for the sample image. Boxes are [x, y, w, h], normalized.
+    const SAMPLE = [
+      // Labels are limited to Ponder 01's 20 classes; the chair's reflection and a speck in the sky score low.
+      { label: 'chair', score: 0.987, box: [0.773, 0.56, 0.074, 0.084] },
+      { label: 'chair', score: 0.41, box: [0.776, 0.705, 0.069, 0.095], below: true },
+      { label: 'bird', score: 0.17, box: [0.63, 0.12, 0.025, 0.025] },
+    ];
+
+    const stage = $('#stage'), stageImg = $('#stageImg'), dets = $('#dets');
+    const thresh = $('#thresh'), maxDet = $('#maxDet');
+    let usingSample = true, lastRun = null, lang = 'curl', currentModel = 'ponder-01';
+
+    const visible = (list) => list.filter((d) => d.score >= +thresh.value).slice(0, +maxDet.value);
+
+    function renderDetections() {
+      if (!lastRun) return;
+      const shown = new Set(visible(lastRun.detections));
+      $$('.det', dets).forEach((el, i) => el.classList.toggle('hidden', !shown.has(lastRun.detections[i])));
+      $$('.result').forEach((el, i) => el.classList.toggle('hidden', !shown.has(lastRun.detections[i])));
+      // Billing ignores your threshold: every box above 0.25 is billed, even ones the threshold hides.
+      const billed = new Set(lastRun.detections.filter((d) => d.score > BILLABLE_ABOVE).slice(0, +maxDet.value));
+      const billable = billed.size;
+      $$('.result [data-tag]').forEach((tag, i) => {
+        const d = lastRun.detections[i];
+        tag.textContent = !billed.has(d) && d.score <= BILLABLE_ABOVE ? 'free' : billed.has(d) && !shown.has(d) ? 'hidden · billed' : '';
+      });
+      const response = {
+        model: currentModel,
+        latency_ms: lastRun.latency,
+        detections: [...shown].map(({ label, score, box }) => ({ label, score, box })),
+        usage: { billable_boxes: billable },
+      };
+      $('#jsonOut').textContent = JSON.stringify(response, null, 2);
+      $('#runMeta').textContent = `${shown.size} shown · ${billable} billable · ${lastRun.latency} ms · ${tinyUsd((billable * PRICE_PER_M) / 1e6)}`;
+      return billable;
+    }
+
+    function drawRun(run) {
+      dets.innerHTML = run.detections
+        .map((d, i) => {
+          const [x, y, w, h] = d.box.map((v) => (v * 100).toFixed(1) + '%');
+          return `<div class="det${d.below ? ' below' : ''}" style="--i:${i};left:${x};top:${y};width:${w};height:${h}"><span>${d.label} ${(d.score * 100).toFixed(1)}%</span></div>`;
+        })
+        .join('');
+      $('#resultList').innerHTML = run.detections
+        .map((d, i) => `<div class="result" data-i="${i}"><span>${d.label}<em class="free" data-tag></em></span><div class="meter"><i style="width:${d.score * 100}%"></i></div><output>${d.score.toFixed(3)}</output></div>`)
+        .join('');
+      $$('.result').forEach((row) => {
+        const box = dets.children[row.dataset.i];
+        row.addEventListener('mouseenter', () => box.classList.add('hot'));
+        row.addEventListener('mouseleave', () => box.classList.remove('hot'));
+      });
+      return renderDetections();
+    }
+
+    function run() {
+      if (currentModel !== 'ponder-01') {
+        dets.innerHTML = `<div class="stage-note">This prototype doesn't simulate fine-tuned results. The Code tab shows how to call <b>${currentModel}</b> from your app.</div>`;
+        $('#resultList').innerHTML = '<div class="empty">No simulated results for fine-tuned models.</div>';
+        return;
+      }
+      if (!usingSample) {
+        dets.innerHTML = '<div class="stage-note">This prototype only has results for the sample image. With a live API key, Ponder 01 would run on your upload here.</div>';
+        $('#resultList').innerHTML = '<div class="empty">No results for uploaded images in the prototype.</div>';
+        return;
+      }
+      const btn = $('#runBtn');
+      btn.disabled = true;
+      dets.innerHTML = '';
+      stage.classList.remove('running');
+      void stage.offsetWidth;
+      stage.classList.add('running');
+      setTimeout(() => {
+        lastRun = { detections: SAMPLE, latency: 31 + Math.floor(Math.random() * 14) };
+        const billable = drawRun(lastRun);
+        setCredits(credits - (billable * PRICE_PER_M * 100) / 1e6);
+        btn.disabled = false;
+      }, 800);
+    }
+
+    // ---------- Model picker ----------
+    const modelPicker = (function () {
+      const root = $('#modelPicker'), btn = $('.picker-btn', root), menu = $('.picker-menu', root);
+      const opts = () => $$('.picker-opt', root);
+      let active = 0;
+
+      const setActive = (i) => { active = i; opts().forEach((o, j) => o.classList.toggle('active', j === i)); };
+      const open = () => {
+        root.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        setActive(Math.max(0, opts().findIndex((o) => o.getAttribute('aria-selected') === 'true')));
+        menu.focus();
+      };
+      const close = (refocus = true) => {
+        root.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        if (refocus) btn.focus();
+      };
+      const choose = (opt, refocus = true) => {
+        if (!opt || opt.getAttribute('aria-disabled') === 'true') return;
+        opts().forEach((o) => o.setAttribute('aria-selected', o === opt));
+        currentModel = opt.dataset.value;
+        $('#modelCurrent').textContent = opt.dataset.name;
+        $('[data-sub]', btn).textContent = opt.dataset.sub;
+        $('[data-icon]', btn).innerHTML = $('.picker-icon', opt).innerHTML;
+        $('#runBtn .button-label').textContent = currentModel === 'ponder-01' ? 'Run Ponder 01' : 'Run model';
+        lastRun = null;
+        dets.innerHTML = '';
+        $('#resultList').innerHTML = '<div class="empty">Run the model to see detections.</div>';
+        $('#jsonOut').textContent = '// Run the model to see the raw response.';
+        renderCode();
+        close(refocus);
+      };
+
+      btn.addEventListener('click', () => (root.classList.contains('open') ? close() : open()));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); }
+      });
+      menu.addEventListener('keydown', (e) => {
+        const n = opts().length;
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive((active + 1) % n); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((active - 1 + n) % n); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(opts()[active]); }
+        else if (e.key === 'Escape') { e.preventDefault(); close(); }
+        else if (e.key === 'Tab') close(false);
+      });
+      menu.addEventListener('mouseover', (e) => { const o = e.target.closest('.picker-opt'); if (o) setActive(opts().indexOf(o)); });
+      menu.addEventListener('click', (e) => choose(e.target.closest('.picker-opt')));
+      document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target) && root.classList.contains('open')) close(false); });
+
+      return {
+        // Fine-tuned models join the list just above "What's next".
+        add(id, icon) {
+          if ($(`.picker-opt[data-value="${id}"]`, root)) return;
+          const li = document.createElement('li');
+          li.className = 'picker-opt';
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', 'false');
+          Object.assign(li.dataset, { value: id, name: id.split('/')[1], sub: id });
+          li.innerHTML = `<span class="picker-icon">${icon}</span><span class="picker-text"><b>${li.dataset.name}</b><small>${id}</small></span><svg class="picker-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
+          const next = $('.picker-opt[aria-disabled="true"]', menu);
+          if (!$('.picker-group', menu)) {
+            const head = document.createElement('li');
+            head.className = 'picker-group';
+            head.setAttribute('role', 'presentation');
+            head.textContent = 'Your fine-tunes';
+            menu.insertBefore(head, next);
+          }
+          menu.insertBefore(li, next);
+        },
+        select(id) { choose($(`.picker-opt[data-value="${id}"]`, root), false); },
+      };
+    })();
+
+    $('#runBtn').addEventListener('click', run);
+    thresh.addEventListener('input', () => { $('#threshOut').textContent = (+thresh.value).toFixed(2); renderDetections(); renderCode(); });
+    maxDet.addEventListener('input', () => { $('#maxOut').textContent = maxDet.value; renderDetections(); renderCode(); });
+    $('#labelsSw').addEventListener('click', (e) => stage.classList.toggle('no-labels', e.currentTarget.getAttribute('aria-checked') !== 'true'));
+
+    function loadImage(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const url = URL.createObjectURL(file);
+      stageImg.onload = () => { stage.style.aspectRatio = `${stageImg.naturalWidth} / ${stageImg.naturalHeight}`; };
+      stageImg.src = url;
+      stageImg.alt = 'Uploaded image';
+      usingSample = false;
+      lastRun = null;
+      dets.innerHTML = '';
+      $('#resultList').innerHTML = '<div class="empty">Run the model to see detections.</div>';
+      $('#runMeta').textContent = file.name;
+      $('[data-sample]').classList.remove('active');
+    }
+
+    $('#upload').addEventListener('change', (e) => loadImage(e.target.files[0]));
+    $('[data-sample]').addEventListener('click', (e) => {
+      stageImg.onload = null;
+      stageImg.src = 'ponder-01.jpg';
+      stage.style.aspectRatio = '';
+      usingSample = true;
+      lastRun = null;
+      dets.innerHTML = '';
+      $('#resultList').innerHTML = '<div class="empty">Run the model to see detections.</div>';
+      $('#runMeta').textContent = 'Drop an image here, or run the sample';
+      e.currentTarget.classList.add('active');
+    });
+    ['dragenter', 'dragover'].forEach((t) => stage.addEventListener(t, (e) => { e.preventDefault(); stage.classList.add('dragging'); }));
+    ['dragleave', 'drop'].forEach((t) => stage.addEventListener(t, () => stage.classList.remove('dragging')));
+    stage.addEventListener('drop', (e) => { e.preventDefault(); loadImage(e.dataTransfer.files[0]); });
+
+    $$('[data-tab]').forEach((tab) =>
+      tab.addEventListener('click', () => {
+        $$('[data-tab]').forEach((t) => t.classList.toggle('active', t === tab));
+        $$('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== tab.dataset.tab));
+      })
+    );
+    $$('[data-lang]').forEach((tab) =>
+      tab.addEventListener('click', () => {
+        lang = tab.dataset.lang;
+        $$('[data-lang]').forEach((t) => t.classList.toggle('active', t === tab));
+        renderCode();
+      })
+    );
+
+    function renderCode() {
+      const t = (+thresh.value).toFixed(2), m = maxDet.value;
+      const s = (v) => `<span class="s">${v}</span>`, k = (v) => `<span class="k">${v}</span>`, c = (v) => `<span class="c">${v}</span>`;
+      const snippets = {
+        curl: `curl https://api.noble.ai/v1/detect \\
+  -H ${s('"Authorization: Bearer $NOBLE_API_KEY"')} \\
+  -H ${s('"Content-Type: application/json"')} \\
+  -d '{
+    ${k('"model"')}: ${s(`"${currentModel}"`)},
+    ${k('"image"')}: ${s('"https://example.com/photo.jpg"')},
+    ${k('"threshold"')}: ${t},
+    ${k('"max_detections"')}: ${m}
+  }'`,
+        python: `${c('# pip install requests')}
+import os, requests
+
+res = requests.post(
+    ${s('"https://api.noble.ai/v1/detect"')},
+    headers={${s('"Authorization"')}: f${s('"Bearer {os.environ[\'NOBLE_API_KEY\']}"')}},
+    json={
+        ${k('"model"')}: ${s(`"${currentModel}"`)},
+        ${k('"image"')}: ${s('"https://example.com/photo.jpg"')},
+        ${k('"threshold"')}: ${t},
+        ${k('"max_detections"')}: ${m},
+    },
+)
+for d in res.json()[${s('"detections"')}]:
+    print(d[${s('"label"')}], d[${s('"score"')}], d[${s('"box"')}])`,
+        js: `const res = await fetch(${s('"https://api.noble.ai/v1/detect"')}, {
+  method: ${s('"POST"')},
+  headers: {
+    Authorization: \`Bearer \${process.env.NOBLE_API_KEY}\`,
+    ${s('"Content-Type"')}: ${s('"application/json"')},
+  },
+  body: JSON.stringify({
+    ${k('model')}: ${s(`"${currentModel}"`)},
+    ${k('image')}: ${s('"https://example.com/photo.jpg"')},
+    ${k('threshold')}: ${t},
+    ${k('max_detections')}: ${m},
+  }),
+});
+const { detections } = await res.json();`,
+      };
+      $('#codeOut').innerHTML = snippets[lang];
+    }
+    renderCode();
+
+    // ---------- Usage chart (single series, simulated) ----------
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const today = new Date();
+    const days = Array.from({ length: 30 }, (_, i) => {
+      const d = new Date(today);
+      d.setDate(today.getDate() - 29 + i);
+      const weekend = d.getDay() === 0 || d.getDay() === 6;
+      const trend = 380 + i * 22;
+      return { date: d, value: Math.round(trend * (weekend ? 0.55 : 1) * (0.8 + rand() * 0.4)) };
+    });
+    const dayLabel = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+    function drawChart() {
+      const chart = $('#chart');
+      const W = chart.clientWidth, H = 220, L = 40, B = 24, T = 8;
+      if (!W) return;
+      chart.classList.remove('hovering');
+      $('#tip').classList.remove('show');
+      // Round the axis to a tidy step: 1, 2, 2.5 or 5 times a power of ten.
+      const peak = Math.max(...days.map((d) => d.value)) / 100, raw = peak / 4, mag = 10 ** Math.floor(Math.log10(raw));
+      const tick = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((t) => t >= raw);
+      const max = tick * Math.ceil(peak / tick);
+      const step = (W - L) / days.length, bw = Math.max(1, step - 2);
+      const y = (cents) => T + (H - T - B) * (1 - cents / 100 / max);
+      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily detection spend over the last 30 days">`;
+      for (let g = 0; g <= max; g += tick) {
+        svg += `<line class="grid" x1="${L}" x2="${W}" y1="${y(g * 100)}" y2="${y(g * 100)}"/><text class="axis" x="${L - 8}" y="${y(g * 100) + 4}" text-anchor="end">$${g}</text>`;
+      }
+      days.forEach((d, i) => {
+        const x = L + i * step + 1, top = y(d.value), h = y(0) - top, r = Math.min(4, h);
+        // Rounded top, square base on the axis.
+        svg += `<path class="bar" data-i="${i}" d="M${x} ${y(0)}V${top + r}Q${x} ${top} ${x + r} ${top}H${x + bw - r}Q${x + bw} ${top} ${x + bw} ${top + r}V${y(0)}Z"/>`;
+        if (i % (W < 480 ? 10 : 7) === 1) svg += `<text class="axis" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${dayLabel(d.date)}</text>`;
+      });
+      days.forEach((d, i) => (svg += `<rect class="hit" data-i="${i}" x="${L + i * step}" y="${T}" width="${step}" height="${H - T - B}"/>`));
+      svg += '</svg>';
+      chart.innerHTML = svg;
+
+      const tip = $('#tip'), panel = chart.parentElement;
+      $$('.hit', chart).forEach((hit) => {
+        hit.addEventListener('mouseenter', () => {
+          const i = +hit.dataset.i, bar = $(`.bar[data-i="${i}"]`, chart);
+          chart.classList.add('hovering');
+          $$('.bar', chart).forEach((b) => b.classList.toggle('on', b === bar));
+          const br = bar.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+          tip.innerHTML = `${dayLabel(days[i].date)} · <b>${usd(days[i].value)}</b> · ${compact(days[i].value * BOXES_PER_CENT)} billable boxes`;
+          tip.style.left = br.left - pr.left + br.width / 2 + 'px';
+          tip.style.top = br.top - pr.top + 'px';
+          tip.classList.add('show');
+        });
+      });
+      chart.onmouseleave = () => { chart.classList.remove('hovering'); tip.classList.remove('show'); };
+
+      $('#chartTable').innerHTML = '<thead><tr><th>Date</th><th class="num">Spend</th><th class="num">Billable boxes</th></tr></thead><tbody>' +
+        days.map((d) => `<tr><td>${dayLabel(d.date)}</td><td class="num">${usd(d.value)}</td><td class="num">${fmt(d.value * BOXES_PER_CENT)}</td></tr>`).join('') + '</tbody>';
+
+    }
+
+    const totalUsed = days.reduce((a, d) => a + d.value, 0);
+    $('#monthUsed').textContent = usd(totalUsed);
+    $('#monthReq').textContent = compact(totalUsed * BOXES_PER_CENT);
+    // The chart is drawn at its real pixel width so text never scales; redraw when shown or resized.
+    addEventListener('hashchange', drawChart);
+    addEventListener('resize', drawChart);
+    drawChart();
+
+    // ---------- Paybox (prototype checkout: nothing is charged, stored, or sent) ----------
+    const paybox = $('#paybox'), payForm = $('#payForm');
+    const cardNumber = $('#cardNumber'), cardExp = $('#cardExp'), cardCvc = $('#cardCvc'), cardName = $('#cardName'), cardZip = $('#cardZip');
+    let payCents = 10000, payOpener = null, payMethod = 'card';
+
+    const brandOf = (digits) => (/^3[47]/.test(digits) ? 'AMEX' : /^4/.test(digits) ? 'VISA' : /^(5[1-5]|2[2-7])/.test(digits) ? 'MASTERCARD' : '');
+    const luhn = (digits) => {
+      let sum = 0;
+      for (let i = 0; i < digits.length; i++) {
+        let d = +digits[digits.length - 1 - i];
+        if (i % 2) { d *= 2; if (d > 9) d -= 9; }
+        sum += d;
+      }
+      return sum % 10 === 0;
+    };
+
+    function setAmount(value) {
+      $$('.amount', paybox).forEach((b) => b.setAttribute('aria-checked', b.dataset.amount === String(value)));
+      payCents = +value;
+      updateSummary();
+    }
+
+    function setMethod(method) {
+      payMethod = method;
+      $$('.method', paybox).forEach((b) => b.setAttribute('aria-checked', b.dataset.method === method));
+      $('#cardPane').hidden = method !== 'card';
+      $('#patreonPane').hidden = method !== 'patreon';
+      $('#payTestHint').hidden = method !== 'card';
+      $('#paySecureText').textContent = method === 'card'
+        ? 'Prototype checkout: no charge is made, and card details are never saved or sent.'
+        : 'Prototype checkout: Patreon is never contacted and nothing is charged.';
+      updateSummary();
+    }
+
+    function updateSummary() {
+      $('#payError').hidden = true;
+      $('#amountNote').textContent = `≈ ${compact(payCents * BOXES_PER_CENT)} billable boxes, or ${fmt(Math.floor(payCents / TRAIN_CENTS_PER_HOUR))} hours of fine-tuning`;
+      $('#patreonText').textContent = `You'll confirm ${usd(payCents)} on Patreon, then come straight back here. Credits are added as soon as Patreon confirms.`;
+      $('#sumBalance').textContent = usd(credits + payCents);
+      $('#sumTotal').textContent = usd(payCents);
+      $('#paySubmit .button-label').textContent = payMethod === 'patreon' ? `Continue with Patreon · ${usd(payCents)}` : 'Pay ' + usd(payCents);
+    }
+
+    function openPay(cents = 10000) {
+      payOpener = document.activeElement;
+      payForm.hidden = false;
+      $('#payDone').hidden = true;
+      $('#payError').hidden = true;
+      setMethod('card');
+      setAmount(String(cents));
+      paybox.showModal();
+      $('.amount[aria-checked="true"]', paybox).focus();
+    }
+    function closePay() {
+      paybox.close();
+    }
+    paybox.addEventListener('close', () => {
+      // Clear card details whenever the box closes; nothing is kept.
+      [cardNumber, cardExp, cardCvc, cardName, cardZip].forEach((el) => { el.value = ''; el.removeAttribute('aria-invalid'); });
+      $('#cardBrand').textContent = '';
+      payOpener?.focus?.();
+    });
+    paybox.addEventListener('click', (e) => { if (e.target === paybox) closePay(); });
+    $$('[data-pay-close]', paybox).forEach((b) => b.addEventListener('click', closePay));
+
+    $$('[data-paybox]').forEach((el) =>
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (location.hash !== '#usage') location.hash = '#usage';
+        openPay();
+      })
+    );
+    $$('[data-pack]').forEach((b) => b.addEventListener('click', () => openPay(+b.dataset.pack)));
+    $$('.amount', paybox).forEach((b) => b.addEventListener('click', () => setAmount(b.dataset.amount)));
+    $$('.method', paybox).forEach((b) => b.addEventListener('click', () => setMethod(b.dataset.method)));
+
+    cardNumber.addEventListener('input', () => {
+      const brand = brandOf(cardNumber.value.replace(/\D/g, ''));
+      const digits = cardNumber.value.replace(/\D/g, '').slice(0, brand === 'AMEX' ? 15 : 16);
+      cardNumber.value = brand === 'AMEX'
+        ? [digits.slice(0, 4), digits.slice(4, 10), digits.slice(10)].filter(Boolean).join(' ')
+        : digits.replace(/(.{4})(?=.)/g, '$1 ');
+      $('#cardBrand').textContent = brand === 'MASTERCARD' ? 'MC' : brand;
+      cardNumber.removeAttribute('aria-invalid');
+    });
+    cardExp.addEventListener('input', (e) => {
+      let d = cardExp.value.replace(/\D/g, '').slice(0, 4);
+      if (d.length === 1 && +d > 1) d = '0' + d;
+      cardExp.value = d.length > 2 ? d.slice(0, 2) + ' / ' + d.slice(2) : d.length === 2 && e.inputType !== 'deleteContentBackward' ? d + ' / ' : d;
+      cardExp.removeAttribute('aria-invalid');
+    });
+    cardCvc.addEventListener('input', () => {
+      cardCvc.value = cardCvc.value.replace(/\D/g, '').slice(0, brandOf(cardNumber.value.replace(/\D/g, '')) === 'AMEX' ? 4 : 3);
+      cardCvc.removeAttribute('aria-invalid');
+    });
+    [cardName, cardZip].forEach((el) => el.addEventListener('input', () => el.removeAttribute('aria-invalid')));
+    payForm.addEventListener('input', () => ($('#payError').hidden = true));
+    $('#testCard').addEventListener('click', () => {
+      cardNumber.value = '4242424242424242';
+      cardNumber.dispatchEvent(new Event('input'));
+      const next = new Date(today.getFullYear() + 2, today.getMonth());
+      cardExp.value = String(next.getMonth() + 1).padStart(2, '0') + ' / ' + String(next.getFullYear()).slice(2);
+      cardCvc.value = '123';
+      if (!cardName.value) cardName.value = 'Noble Labs';
+      if (!cardZip.value) cardZip.value = '94107';
+      [cardNumber, cardExp, cardCvc, cardName, cardZip].forEach((el) => el.removeAttribute('aria-invalid'));
+      $('#payError').hidden = true;
+    });
+
+    function payProblems() {
+      const problems = [];
+      const digits = cardNumber.value.replace(/\D/g, '');
+      const brand = brandOf(digits);
+      const [mm, yy] = cardExp.value.split('/').map((v) => +v.trim());
+      const expEnd = new Date(2000 + yy, mm, 1);
+      const checks = [
+        [digits.length === (brand === 'AMEX' ? 15 : 16) && luhn(digits), cardNumber, 'Check your card number.'],
+        [mm >= 1 && mm <= 12 && yy >= 0 && expEnd > new Date(), cardExp, 'Check the expiry date.'],
+        [cardCvc.value.length === (brand === 'AMEX' ? 4 : 3), cardCvc, 'Check the CVC.'],
+        [cardName.value.trim().length > 1, cardName, 'Enter the name on the card.'],
+        [cardZip.value.trim().length >= 3, cardZip, 'Enter a ZIP or postal code.'],
+      ];
+      checks.forEach(([ok, el, msg]) => {
+        if (el) el.setAttribute('aria-invalid', !ok);
+        if (!ok) problems.push({ el, msg });
+      });
+      return problems;
+    }
+
+    payForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const problems = payMethod === 'card' ? payProblems() : [];
+      if (problems.length) {
+        $('#payError').hidden = false;
+        $('#payError').textContent = problems[0].msg;
+        problems[0].el.focus();
+        return;
+      }
+      $('#payError').hidden = true;
+      const btn = $('#paySubmit');
+      btn.classList.add('busy');
+      btn.disabled = true;
+      const label = $('#paySubmit .button-label');
+      label.textContent = payMethod === 'patreon' ? 'Waiting for Patreon…' : 'Processing…';
+      // Patreon is simulated as a hand-off and a confirmation; nothing is contacted.
+      if (payMethod === 'patreon') setTimeout(() => (label.textContent = 'Confirming payment…'), 900);
+      setTimeout(() => {
+        setCredits(credits + payCents);
+        btn.classList.remove('busy');
+        btn.disabled = false;
+        $('#doneTitle').textContent = `${usd(payCents)} added`;
+        $('#doneText').textContent = `${payMethod === 'patreon' ? 'Paid with Patreon. ' : ''}Your balance is now ${usd(credits)}.`;
+        payForm.hidden = true;
+        $('#payDone').hidden = false;
+        $('#payDone .button').focus();
+        validateFt();
+      }, payMethod === 'patreon' ? 1900 : 1400);
+    });
+
+    // ---------- Fine-tuning (simulated) ----------
+    const USERNAME = 'noble-labs';
+    const MAX_BYTES = 10 * 1024 ** 3;
+    const FT_ICON = $('#ftFileRow .picker-icon').innerHTML;
+    const bytes = (n) => (n >= 1024 ** 3 ? (n / 1024 ** 3).toFixed(1) + ' GB' : n >= 1024 ** 2 ? (n / 1024 ** 2).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+    const slug = (v) => v.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-{2,}/g, '-').replace(/^-/, '');
+
+    // Training is billed at $0.50 per hour from credits. `total` is the simulated length of a run in hours.
+    const TRAIN_CENTS_PER_HOUR = 50;
+    const trainedHours = (j) => (j.status === 'validating' ? 0 : (j.total * Math.max(0, j.progress - 8)) / 92);
+    const hoursText = (h) => (h < 1 ? Math.round(h * 60) + ' min' : h.toFixed(1) + ' h');
+    const jobs = [
+      { id: USERNAME + '/warehouse-forklifts', status: 'ready', progress: 100, total: 3.2, size: 2.4 * 1024 ** 3, created: 'Sep 12, 2026', finishedAt: +new Date(2026, 8, 12, 18) },
+      { id: USERNAME + '/shelf-audit', status: 'ready', progress: 100, total: 7.5, size: 6.1 * 1024 ** 3, created: 'Sep 27, 2026', finishedAt: +new Date(2026, 8, 28, 9) },
+    ];
+    // Any part of an hour is billed as a full hour, charged as each hour starts.
+    const trainingCents = (j) => Math.ceil(trainedHours(j) - 1e-9) * TRAIN_CENTS_PER_HOUR;
+    const trainingCell = (j) => `${hoursText(trainedHours(j))} · ${usd(trainingCents(j))}`;
+
+    function renderTrainingUsage() {
+      $('#trainUsage').innerHTML = jobs
+        .map((j) => `<tr><td class="mono">${j.id}</td><td>${j.status === 'ready' ? 'Complete' : 'Running'}</td><td class="num">${hoursText(trainedHours(j))}</td><td class="num">${usd(trainingCents(j))}</td></tr>`)
+        .join('');
+    }
+    let ftDataset = null;
+
+    function renderJobs() {
+      $('#ftRows').innerHTML = jobs
+        .map((j) => {
+          const label = { validating: 'Validating dataset', training: `Training · ${Math.floor(j.progress)}%`, ready: 'Ready' }[j.status];
+          const bar = j.status === 'ready' ? '' : `<div class="progress"><i style="width:${j.progress}%"></i></div>`;
+          const use = j.status === 'ready' ? `<a class="ghost" href="#playground" data-use="${j.id}">Use in Playground</a>` : '';
+          return `<tr data-id="${j.id}"><td class="mono">${j.id}</td><td><span class="status ${j.status}">${label}</span>${bar}</td><td class="num">${bytes(j.size)}</td><td class="num" data-cost>${trainingCell(j)}</td><td>${j.created}</td><td><div class="row-actions">${use}<button class="ghost" data-copy="${j.id}">Copy ID</button></div></td></tr>`;
+        })
+        .join('');
+      renderTrainingUsage();
+    }
+
+    $('#ftRows').addEventListener('click', async (e) => {
+      const use = e.target.closest('[data-use]'), copy = e.target.closest('[data-copy]');
+      if (use) modelPicker.select(use.dataset.use);
+      if (copy) {
+        try { await navigator.clipboard.writeText(copy.dataset.copy); toast('Model ID copied.'); }
+        catch { toast(copy.dataset.copy); }
+      }
+    });
+
+    // Advance running jobs. A new fine-tune takes about half a minute in the prototype.
+    // Progress updates in place so the row's buttons stay clickable; a finished job re-renders the table.
+    setInterval(() => {
+      let finished = false;
+      jobs.forEach((j) => {
+        if (j.status === 'ready') return;
+        const before = trainingCents(j);
+        j.progress = Math.min(100, j.progress + (j.status === 'validating' ? 2.5 : 0.8 + Math.random() * 1.6));
+        if (j.status === 'validating' && j.progress >= 8) j.status = 'training';
+        setCredits(credits - (trainingCents(j) - before));
+        if (j.progress >= 100) {
+          j.status = 'ready';
+          j.finishedAt = Date.now();
+          finished = true;
+          modelPicker.add(j.id, FT_ICON);
+          toast(`${j.id} is ready. Training took ${hoursText(j.total)} (${usd(trainingCents(j))}).`);
+          return;
+        }
+        const row = $(`#ftRows tr[data-id="${j.id}"]`);
+        if (!row) return;
+        const pill = $('.status', row);
+        pill.className = 'status ' + j.status;
+        pill.textContent = j.status === 'validating' ? 'Validating dataset' : `Training · ${Math.floor(j.progress)}%`;
+        $('.progress i', row).style.width = j.progress + '%';
+        $('[data-cost]', row).textContent = trainingCell(j);
+      });
+      if (finished) renderJobs();
+      else renderTrainingUsage();
+      validateFt();
+    }, 500);
+
+    // One fine-tune at a time, and the next can start 24 hours after the last one finished.
+    const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    function ftLock() {
+      const running = jobs.find((j) => j.status !== 'ready');
+      if (running) return `${running.id} is still training. You can run one fine-tune at a time.`;
+      const last = jobs.reduce((a, j) => ((j.finishedAt || 0) > (a?.finishedAt || 0) ? j : a), null);
+      const wait = last ? last.finishedAt + COOLDOWN_MS - Date.now() : 0;
+      if (wait <= 0) return '';
+      const mins = Math.ceil(wait / 6e4), h = Math.floor(mins / 60), m = mins % 60;
+      const at = new Date(last.finishedAt + COOLDOWN_MS).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      return `Your next fine-tune can start in ${[h && h + ' h', m && m + ' min'].filter(Boolean).join(' ')} (${at}), 24 hours after ${last.id} finished.`;
+    }
+
+    function validateFt() {
+      const name = $('#ftName').value;
+      $('#ftId').textContent = `${USERNAME}/${name || 'project_name'}`;
+      let error = '';
+      if (name && !/^[a-z0-9][a-z0-9-]{2,39}$/.test(name)) error = 'Use 3–40 lowercase letters, numbers, or hyphens.';
+      else if (name && jobs.some((j) => j.id === `${USERNAME}/${name}`)) error = 'You already have a project with this name.';
+      else if (ftDataset && ftDataset.size > MAX_BYTES) error = `That file is ${bytes(ftDataset.size)}. Datasets must be under 10 GB.`;
+      else if (ftDataset && !/\.zip$/i.test(ftDataset.name)) error = 'Upload a .zip in Noble format.';
+      else if (credits <= 0) error = 'Training is paid from credits. Add credits to start.';
+      $('#ftError').hidden = !error;
+      $('#ftError').textContent = error;
+      const lock = ftLock();
+      $('#ftLock').hidden = !lock;
+      $('#ftLockText').textContent = lock;
+      $('#ftStart').disabled = !!error || !!lock || !name || !ftDataset;
+    }
+
+    function setDataset(d) {
+      ftDataset = d;
+      $('#ftDrop').hidden = !!d;
+      $('#ftFileRow').hidden = !d;
+      if (d) { $('#ftFileName').textContent = d.name; $('#ftFileSize').textContent = bytes(d.size); }
+      else $('#ftFile').value = '';
+      validateFt();
+    }
+
+    $('#ftName').addEventListener('input', (e) => { e.target.value = slug(e.target.value); validateFt(); });
+    $('#ftFile').addEventListener('change', (e) => e.target.files[0] && setDataset(e.target.files[0]));
+    $('#ftSample').addEventListener('click', () => setDataset({ name: 'sample-retail-shelves.zip', size: 1.2 * 1024 ** 3 }));
+    $('#ftRemove').addEventListener('click', () => setDataset(null));
+    const drop = $('#ftDrop');
+    ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('dragging'); }));
+    ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('dragging')));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); e.dataTransfer.files[0] && setDataset(e.dataTransfer.files[0]); });
+
+    $('#ftForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if ($('#ftStart').disabled) return;
+      const id = `${USERNAME}/${$('#ftName').value}`;
+      // Simulated run length: roughly an hour and a quarter per GB, at least 30 minutes.
+      const total = Math.max(0.5, (ftDataset.size / 1024 ** 3) * 1.25);
+      jobs.unshift({ id, status: 'validating', progress: 0, total, size: ftDataset.size, created: dayLabel(today) + ', ' + today.getFullYear() });
+      renderJobs();
+      toast(`Fine-tune started. Your model will be ${id}.`);
+      $('#ftName').value = '';
+      setDataset(null);
+    });
+
+    jobs.filter((j) => j.status === 'ready').forEach((j) => modelPicker.add(j.id, FT_ICON));
+    renderJobs();
+    validateFt();
+
+    // ---------- Model page cost estimator ----------
+    function estimate() {
+      const boxes = Math.max(0, +$('#estImages').value) * Math.max(0, +$('#estBoxes').value);
+      $('#estBoxesOut').textContent = `${compact(boxes)} billable boxes per month`;
+      $('#estCost').textContent = usd((boxes * PRICE_PER_M * 100) / 1e6);
+    }
+    $('#estImages').addEventListener('input', estimate);
+    $('#estBoxes').addEventListener('input', estimate);
+    estimate();
+
+    // ---------- API keys ----------
+    const keys = [
+      { name: 'production-server', tail: 'q7Xa', created: 'Aug 14, 2026', used: 'Just now', share: 0.71 },
+      { name: 'staging', tail: '3mPz', created: 'Aug 20, 2026', used: '2 hours ago', share: 0.22 },
+      { name: 'laptop-testing', tail: 'Lw9c', created: 'Sep 2, 2026', used: 'Sep 18, 2026', share: 0.07 },
+    ];
+
+    function renderKeys() {
+      $('#keyRows').innerHTML = keys
+        .map((k, i) => `<tr><td>${k.name}</td><td class="mono">NBLE_••••••••${k.tail}</td><td>${k.created}</td><td class="muted">${k.used}</td><td class="num"><button class="ghost danger" data-revoke="${i}">Revoke</button></td></tr>`)
+        .join('');
+      $$('[data-revoke]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const [k] = keys.splice(+b.dataset.revoke, 1);
+          renderKeys();
+          toast(`Revoked "${k.name}".`);
+        })
+      );
+      const withUse = keys.filter((k) => k.share);
+      const sum = withUse.reduce((a, k) => a + k.share, 0) || 1;
+      $('#byKey').innerHTML = withUse
+        .map((k) => {
+          const share = k.share / sum, cr = Math.round(totalUsed * share);
+          return `<tr><td>${k.name}</td><td class="num">${compact(cr * BOXES_PER_CENT)}</td><td class="num">${usd(cr)}</td><td class="num">${Math.round(share * 100)}%</td></tr>`;
+        })
+        .join('') || '<tr><td colspan="4" class="muted">No usage yet.</td></tr>';
+    }
+    renderKeys();
+
+    const form = $('#newKeyForm');
+    $('#newKeyBtn').addEventListener('click', () => { form.classList.add('open'); $('#revealKey').classList.remove('open'); $('#keyName').focus(); });
+    $('#cancelKey').addEventListener('click', () => form.classList.remove('open'));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('#keyName').value.trim() || 'untitled-key';
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      const secret = Array.from(crypto.getRandomValues(new Uint32Array(32)), (n) => chars[n % chars.length]).join('');
+      keys.unshift({ name, tail: secret.slice(-4), created: dayLabel(today) + ', ' + today.getFullYear(), used: 'Never', share: 0 });
+      renderKeys();
+      $('#newKeyValue').textContent = 'NBLE_' + secret;
+      $('#revealKey').classList.add('open');
+      form.classList.remove('open');
+      form.reset();
+    });
+    $('#copyKey').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('#newKeyValue').textContent); toast('Key copied.'); }
+      catch { toast('Select the key and copy it manually.'); }
+    });
+  </script>
+</body>
+</html>
