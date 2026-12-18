@@ -187,6 +187,25 @@ a:hover .learn .button-label { transform: none !important; }
   to { clip-path: inset(0 0 0 0 round 12px); opacity: 1; transform: none; }
 }
 
+/* ---------- Model catalogue ---------- */
+.catalogue { padding-bottom: clamp(80px, 9vw, 136px); }
+.cat-model { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding: clamp(16px, 2.4vw, 36px); border: 1px solid var(--line); border-radius: var(--radius); }
+.cat-media { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius); }
+.cat-text h2 { margin: 0; font-size: clamp(2rem, 1.6rem + 1.7vw, 3.25rem); line-height: 1.1; }
+.cat-text h2 a { text-decoration: none; }
+.cat-text > p { max-width: 460px; margin: 14px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.cat-specs { margin: 28px 0 0; font-size: 15px; }
+.cat-specs div { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
+.cat-specs div:last-child { border-bottom: 1px solid var(--line); }
+.cat-specs dt { color: var(--soft); }
+.cat-specs dd { margin: 0; }
+.cat-specs code { font: 500 13.5px "Geist Mono", ui-monospace, Menlo, monospace; }
+.cat-next { position: relative; display: block; margin-top: 16px; padding: 26px 64px 26px clamp(16px, 2.4vw, 36px); border-radius: var(--radius); background: #f3f4f6; text-decoration: none; transition: background 0.2s; }
+.cat-next:hover { background: var(--fill-hover); }
+.cat-next b { display: block; font-size: 20px; font-weight: 400; letter-spacing: -0.015em; }
+.cat-next span { display: block; margin-top: 4px; color: var(--muted); font-size: 15px; }
+.cat-next i { position: absolute; right: 28px; top: 50%; font-style: normal; transform: translateY(-50%); }
+
 /* ---------- Footer ---------- */
 .site-footer { padding: clamp(48px, 6vw, 96px) 0 32px; border: 0; background: #0c0c0c; color: #fff; }
 .footer-cols { gap: 40px 24px; }
@@ -205,6 +224,7 @@ a:hover .learn .button-label { transform: none !important; }
   .latest-grid .post { grid-template-columns: 1fr; gap: 18px; }
 }
 @media (max-width: 900px) {
+  .cat-model { grid-template-columns: 1fr; }
   .nav-text, .nav-actions .nav-cta { display: none; }
   .menu-trigger, .menu-link { border-radius: 0; font-size: 24px; font-weight: 400; }
   .menu-trigger:hover, .menu-link:hover, .menu-item.open .menu-trigger { background: none; }
