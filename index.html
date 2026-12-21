@@ -12,11 +12,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&family=Host+Grotesk:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=cb0f36df">
   <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="runway.css?v=d10ddbb9">
+  <link rel="stylesheet" href="runway.css?v=7c380e5c">
 </head>
 <body>
   <div class="announce">
-    <a href="blog/introducing-ponder-01"><span class="pill">New</span><span>Introducing Ponder 01, our first model</span><span class="more">Read more <span>→</span></span></a>
+    <a href="blog/introducing-ponder-01"><span class="pill">New</span><span>Introducing Ponder 01, a vision-language model for robots</span><span class="more">Read more <span>→</span></span></a>
   </div>
 
   <header class="nav" data-nav>
@@ -27,7 +27,7 @@
         <div class="menu-panel" id="menu-models">
           <div class="menu-list">
             <a href="models/" style="--i:0"><span><b>All models</b><small>The family built on our foundation.</small></span></a>
-            <a href="models/ponder-01" style="--i:1"><span><b>Ponder 01</b><small>Real-time object detection.</small></span></a>
+            <a href="models/ponder-01" style="--i:1"><span><b>Ponder 01</b><small>A vision-language model for robots.</small></span></a>
             <a href="research#next" style="--i:2"><span><b>What’s next</b><small>Where our models are heading.</small></span></a>
           </div>
           <a class="menu-feature" href="models/ponder-01">
@@ -116,7 +116,7 @@
           <h3>Automation</h3>
           <a class="plat-img" href="solutions/automation" tabindex="-1" aria-hidden="true"><span class="av" data-av="auto-palletizing" aria-hidden="true"><img src="images/auto-palletizing.jpg" alt="" loading="lazy"><canvas></canvas></span></a>
           <p class="plat-head">Robots that see their whole workspace.</p>
-          <p class="plat-body">Give machines a live view of the objects around them, trained on the classes that matter to you.</p>
+          <p class="plat-body">Say where a robot should go, and Ponder 01 picks the point in its view to head for.</p>
           <div class="actions"><a class="button primary" href="solutions/automation"><span class="button-arrow">→</span><span class="button-label">Learn more</span></a><a class="button secondary" href="mailto:hello@noble.ai?subject=Automation"><span class="button-arrow">→</span><span class="button-label">Talk to us</span></a></div>
         </article>
         <article class="plat reveal">
@@ -139,16 +139,16 @@
         <div class="show-panel" role="tabpanel" id="show-ponder-01" aria-labelledby="tab-ponder-01">
           <div class="show-side">
             <ul>
-              <li class="show-item on"><button type="button" aria-expanded="true">Built-in classes</button><div class="show-desc"><p>Finds and labels people, vehicles, animals and other everyday objects.</p></div></li>
-              <li class="show-item"><button type="button" aria-expanded="false">Real-time</button><div class="show-desc"><p>Every frame, in an instant.</p></div></li>
-              <li class="show-item"><button type="button" aria-expanded="false">Your own classes</button><div class="show-desc"><p>Fine-tune it on your own labels when you need something more specific.</p></div></li>
+              <li class="show-item on"><button type="button" aria-expanded="true">Tell it where to go</button><div class="show-desc"><p>Ponder 01 is a vision-language model. It takes a camera view and an instruction in plain words.</p></div></li>
+              <li class="show-item"><button type="button" aria-expanded="false">Points of interest</button><div class="show-desc"><p>It picks the point of interest, or POI, that matches what you asked. Change the words and the point changes too.</p></div></li>
+              <li class="show-item"><button type="button" aria-expanded="false">Built to navigate</button><div class="show-desc"><p>That point tells the robot where to head next, on a factory floor or a building site.</p></div></li>
             </ul>
             <a class="button secondary" href="models/ponder-01"><span class="button-arrow">→</span><span class="button-label">Meet Ponder 01</span></a>
           </div>
           <div class="show-media">
-              <div class="show-slide on"><span class="av" data-av="highway" aria-hidden="true"><video src="video/highway.mp4" poster="video/highway.jpg" muted loop playsinline preload="none"></video><canvas></canvas></span></div>
-              <div class="show-slide"><span class="av" data-av="aerial" aria-hidden="true"><video src="video/aerial.mp4" poster="video/aerial.jpg" muted loop playsinline preload="none"></video><canvas></canvas></span></div>
-              <div class="show-slide"><span class="av" data-av="excavator" aria-hidden="true"><video src="video/excavator.mp4" poster="video/excavator.jpg" muted loop playsinline preload="none"></video><canvas></canvas></span></div>
+              <div class="show-slide on"><span class="av" data-poi="door" aria-hidden="true"><img src="images/insp-line.jpg" alt="" loading="lazy"><canvas></canvas></span><span class="show-ask">Go to the door at the far end</span></div>
+              <div class="show-slide"><span class="av" data-poi="cart" aria-hidden="true"><img src="images/insp-line.jpg" alt="" loading="lazy"><canvas></canvas></span><span class="show-ask">Go to the hose cart</span></div>
+              <div class="show-slide"><span class="av" data-poi="truck" aria-hidden="true"><video src="video/excavator.mp4" poster="video/excavator.jpg" muted loop playsinline preload="none"></video><canvas></canvas></span><span class="show-ask">Drive to the back of the truck</span></div>
           </div>
         </div>
         <div class="show-panel" role="tabpanel" id="show-scale" aria-labelledby="tab-scale" hidden>
@@ -194,7 +194,7 @@
         </div>
         <div class="research-links reveal">
           <a href="blog/scale-is-the-strategy"><b>Why we bet on scale</b><span>We think the physical world is next for models that grow with their data.</span><i aria-hidden="true">↗</i></a>
-          <a href="blog/why-ponder-01-has-classes"><b>Why Ponder 01 has classes</b><span>What a fixed set of classes gets you, and what to do when yours isn’t in it.</span><i aria-hidden="true">↗</i></a>
+          <a href="blog/inside-the-data-engine"><b>Inside the data engine</b><span>The pipeline that turns a firehose of real-world imagery into training signal.</span><i aria-hidden="true">↗</i></a>
           <a href="research#next"><b>What’s next</b><span>Where our models are heading.</span><i aria-hidden="true">↗</i></a>
         </div>
       </div>
@@ -204,11 +204,11 @@
       <div class="latest-head reveal"><h2 class="display-m">See the latest from Noble</h2><a class="button secondary" href="blog"><span class="button-arrow">→</span><span class="button-label">All posts</span></a></div>
       <div class="latest-grid">
         <a class="post reveal" href="blog/introducing-ponder-01" data-cat="product">
-          <div class="post-art"><span class="av" data-av="excavator" aria-hidden="true"><video src="video/excavator.mp4" poster="video/excavator.jpg" muted loop playsinline preload="none"></video><canvas></canvas></span></div>
+          <div class="post-art"><span class="av" data-poi="truck" aria-hidden="true"><video src="video/excavator.mp4" poster="video/excavator.jpg" muted loop playsinline preload="none"></video><canvas></canvas></span></div>
           <div class="post-text">
             <div class="post-meta"><span class="cat">Product</span><span>October 2, 2026</span></div>
             <h3 class="serif">Introducing Ponder 01</h3>
-            <p>Our first model finds and labels everyday objects in real time, and can be trained on your own classes.</p>
+            <p>Our first model reads a scene and an instruction, then picks the point a robot should head for.</p>
             <span class="learn"><span class="button-arrow">→</span><span class="button-label">Read more</span></span>
           </div>
         </a>
@@ -221,21 +221,21 @@
             <span class="learn"><span class="button-arrow">→</span><span class="button-label">Read more</span></span>
           </div>
         </a>
-        <a class="post reveal" href="blog/why-ponder-01-has-classes" data-cat="research" style="transition-delay:80ms">
-          <div class="post-art"><span class="av" data-av="auto-palletizing" aria-hidden="true"><img src="images/auto-palletizing.jpg" alt="" loading="lazy"><canvas></canvas></span></div>
-          <div class="post-text">
-            <div class="post-meta"><span class="cat">Research</span><span>September 4, 2026</span></div>
-            <h3 class="serif">Why Ponder 01 has classes</h3>
-            <p>Why our first model works from a fixed set of classes, and what to do when yours isn’t one of them.</p>
-            <span class="learn"><span class="button-arrow">→</span><span class="button-label">Read more</span></span>
-          </div>
-        </a>
-        <a class="post reveal" href="blog/inside-the-data-engine" data-cat="engineering" style="transition-delay:160ms">
+        <a class="post reveal" href="blog/inside-the-data-engine" data-cat="engineering" style="transition-delay:80ms">
           <div class="post-art"><span class="av" data-av="port" aria-hidden="true"><video src="video/port.mp4" poster="video/port.jpg" muted loop playsinline preload="none"></video><canvas></canvas></span></div>
           <div class="post-text">
             <div class="post-meta"><span class="cat">Engineering</span><span>August 21, 2026</span></div>
             <h3 class="serif">Inside the data engine</h3>
             <p>The pipeline that turns a firehose of real-world imagery into training signal.</p>
+            <span class="learn"><span class="button-arrow">→</span><span class="button-label">Read more</span></span>
+          </div>
+        </a>
+        <a class="post reveal" href="blog/measuring-real-time" data-cat="engineering" style="transition-delay:160ms">
+          <div class="post-art"><span class="av" data-av="highway" aria-hidden="true"><video src="video/highway.mp4" poster="video/highway.jpg" muted loop playsinline preload="none"></video><canvas></canvas></span></div>
+          <div class="post-text">
+            <div class="post-meta"><span class="cat">Engineering</span><span>July 10, 2026</span></div>
+            <h3 class="serif">Measuring real-time</h3>
+            <p>Why we measure speed end to end, and what “real-time” has to mean in the field.</p>
             <span class="learn"><span class="button-arrow">→</span><span class="button-label">Read more</span></span>
           </div>
         </a>
@@ -270,8 +270,8 @@
   </footer>
 
   <script src="main.js?v=3b36f6a9"></script>
-  <script src="tracks.js?v=b9e8f231"></script>
-  <script src="annotate.js?v=bbe01a74"></script>
+  <script src="tracks.js?v=01c3f0bd"></script>
+  <script src="annotate.js?v=d70db5a6"></script>
   <script src="showcase.js?v=bc2b41f0"></script>
   <script src="local.js?v=ae2204ab"></script>
 </body>

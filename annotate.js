@@ -1,6 +1,7 @@
 // Draws tracked detection boxes over footage and photos. Markup:
 //   <span class="av" data-av="port"><video|img><canvas></canvas></span>
-// Tracks come from tracks.js; videos only play while they are on screen.
+// data-poi="door" in place of data-av draws a point of interest and the way to it.
+// Tracks and points come from tracks.js; videos only play while they are on screen.
 (() => {
   const ACCENT = '#ff5a1f';
   const FONT = '500 11px "Geist Mono", ui-monospace, Menlo, monospace';
@@ -26,9 +27,44 @@
       counts[track.l] = (counts[track.l] || 0) + 1;
       return { ...track, name: `${track.l} ${String(counts[track.l]).padStart(2, '0')}` };
     });
+    const poi = window.POIS[el.dataset.poi];
+    let progress = paused ? 1 : 0;
     const labels = !el.classList.contains('research-bg');
     let onScreen = false;
     let looping = false;
+
+    // The route draws itself towards the point, then the point and its label appear.
+    const drawPoi = (p, w) => {
+      const line = [p[0]];
+      for (let n = 0; n < p.length - 1; n++) {
+        const [a, b, c, d] = [p[n - 1] || p[n], p[n], p[n + 1], p[n + 2] || p[n + 1]];
+        for (let k = 1; k <= 16; k++) {
+          const t = k / 16;
+          line.push([0, 1].map((i) => 0.5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t ** 3)));
+        }
+      }
+      const route = line.slice(0, Math.max(2, Math.ceil(line.length * progress)));
+      ctx.lineCap = ctx.lineJoin = 'round';
+      [['rgba(12, 12, 12, 0.55)', 7], ['#fff', 3]].forEach(([color, width]) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        route.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.stroke();
+      });
+      if (progress < 1) return;
+      const [x, y] = p[p.length - 1];
+      const dot = (r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
+      dot(13, '#fff');
+      dot(10, ACCENT);
+      dot(3.5, '#fff');
+      const tw = ctx.measureText(poi.name).width + 14;
+      const lx = Math.max(6, Math.min(w - tw - 6, x - tw / 2));
+      ctx.fillStyle = ACCENT;
+      ctx.fillRect(lx, y - 43, tw, 22);
+      ctx.fillStyle = '#0c0c0c';
+      ctx.fillText(poi.name, lx + 7, y - 31.5);
+    };
 
     const draw = (now) => {
       const w = el.clientWidth;
@@ -70,6 +106,7 @@
         ctx.strokeRect(x, y, bw, bh);
       });
       ctx.globalAlpha = 1;
+      if (poi) drawPoi(poi.path.map(([x, y]) => [ox + x * sx, oy + y * sy]), w);
       if (!labels) return;
       // Biggest boxes get labels first; a label that would cover another is left out
       shown.sort((a, b) => b.bw * b.bh - a.bw * a.bh).forEach(({ track, x, y, bw }) => {
@@ -92,10 +129,24 @@
       redraw();
       requestAnimationFrame(frame);
     };
+    let growing = 0;
+    const grow = (from) => {
+      progress = Math.min(1, (performance.now() - from) / 900);
+      redraw();
+      growing = progress < 1 ? requestAnimationFrame(() => grow(from)) : 0;
+    };
+    let active = false;
     const sync = () => {
-      if (!video) return;
       const slide = el.closest('.show-slide');
-      const run = onScreen && !paused && (!slide || slide.classList.contains('on'));
+      const seen = onScreen && (!slide || slide.classList.contains('on'));
+      if (poi && seen !== active) {
+        active = seen;
+        cancelAnimationFrame(growing);
+        if (seen && !paused) grow(performance.now());
+        else { progress = 1; redraw(); }
+      }
+      if (!video) return;
+      const run = seen && !paused;
       if (run && !looping) {
         looping = true;
         video.play().catch(() => {});
